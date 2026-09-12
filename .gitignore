@@ -1,0 +1,9 @@
+.direnv/
+.env
+runs/
+.venv/
+__pycache__/
+.env
+.venv/
+.direnv/
+runs/
