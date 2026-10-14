@@ -1,0 +1,324 @@
+<title>Powerbench Game Dossier</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#EDEFEA; --surface:#F7F8F5; --ink:#1B1F1D; --muted:#5B625E; --rule:#C9CEC7;
+  --accent:#23408E; --accent-soft:#DCE3F5; --warn:#8A3B2E; --warn-soft:#F0DED8; --ok:#3E6B4A;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#151917; --surface:#1D2220; --ink:#E6E8E3; --muted:#9AA39D; --rule:#343B39;
+    --accent:#9AB1EC; --accent-soft:#25304C; --warn:#D9958A; --warn-soft:#3D2A26; --ok:#8FBF9A;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#151917; --surface:#1D2220; --ink:#E6E8E3; --muted:#9AA39D; --rule:#343B39;
+  --accent:#9AB1EC; --accent-soft:#25304C; --warn:#D9958A; --warn-soft:#3D2A26; --ok:#8FBF9A;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:17px;line-height:1.55;margin:0;padding-block:0 4rem;padding-inline:20px}
+.wrap{max-width:76ch;margin:0 auto}
+h1,h2,h3{font-family:"Libre Caslon Display",Georgia,serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:2.6rem;margin-top:3rem}
+h2{font-size:1.7rem;margin-top:3.2rem;padding-top:1rem;border-top:1px solid var(--rule)}
+h3{font-size:1.25rem;margin-top:2rem}
+p{margin:0.8rem 0;max-width:68ch}
+.eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.15rem;color:var(--ink);max-width:62ch}
+.meta{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:0.8rem;color:var(--muted);margin-top:0.6rem}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+a:hover,a:focus-visible{border-bottom-color:var(--accent);outline:none}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:0.85em}
+ul,ol{padding-left:1.3rem;max-width:68ch}
+li{margin:0.35rem 0}
+strong{font-weight:600}
+
+/* ranked shortlist */
+.rank{list-style:none;padding:0;margin:1.2rem 0 0;display:flex;flex-direction:column;gap:0}
+.rank li{display:grid;grid-template-columns:2.4rem 1fr;gap:0.8rem;padding:0.7rem 0;border-top:1px solid var(--rule);margin:0}
+.rank li:last-child{border-bottom:1px solid var(--rule)}
+.rank .n{font-family:"Libre Caslon Display",Georgia,serif;font-size:1.6rem;line-height:1;color:var(--accent);padding-top:0.1rem}
+.rank .name{font-weight:600}
+.rank .why{color:var(--muted);font-size:0.95rem}
+.rank .tag{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:0.72rem;color:var(--muted);margin-left:0.5rem;white-space:nowrap}
+
+/* docket entries */
+.docket{display:grid;grid-template-columns:11rem 1fr;gap:1.2rem;margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid var(--rule)}
+.docket .side{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:0.76rem;color:var(--muted);line-height:1.7}
+.docket .side b{display:block;color:var(--ink);font-weight:500}
+.docket h3{margin-top:0}
+.docket p{margin-top:0.5rem}
+.niche{letter-spacing:0.1em;color:var(--accent)}
+.niche span{color:var(--rule)}
+.kv{margin:0.6rem 0 0;padding:0;list-style:none;max-width:68ch}
+.kv li{margin:0.3rem 0;padding-left:0}
+.kv b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-right:0.4rem}
+
+/* status chips */
+.chip{display:inline-block;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:0.7rem;letter-spacing:0.06em;padding:0.1rem 0.45rem;border-radius:2px;vertical-align:middle}
+.chip.sat{background:var(--warn-soft);color:var(--warn)}
+.chip.light{background:var(--accent-soft);color:var(--accent)}
+.chip.none{background:transparent;color:var(--ok);border:1px solid var(--ok)}
+
+/* tables */
+.tbl{overflow-x:auto;margin:1.2rem 0;border:1px solid var(--rule);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:0.9rem;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:0.55rem 0.7rem;border-bottom:1px solid var(--rule)}
+th{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--ground)}
+tr:last-child td{border-bottom:none}
+td.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:0.8rem}
+td.num.hi{color:var(--accent);font-weight:500}
+td.num.lo{color:var(--warn)}
+
+.callout{background:var(--surface);border-left:3px solid var(--accent);padding:0.9rem 1.1rem;margin:1.4rem 0;max-width:68ch}
+.callout p{margin:0.4rem 0}
+.foot{font-size:0.9rem;color:var(--muted)}
+.foot p{max-width:76ch}
+.srcs{columns:2;column-gap:2rem;font-size:0.85rem;color:var(--muted)}
+.srcs p{break-inside:avoid;margin:0 0 0.8rem}
+.strip{display:flex;flex-wrap:wrap;gap:0.6rem 2rem;margin:1rem 0 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:0.78rem;color:var(--muted)}
+.strip b{display:block;font-family:"Libre Caslon Display",Georgia,serif;font-size:1.5rem;font-weight:400;color:var(--ink);line-height:1.1}
+@media (max-width:640px){
+  body{font-size:16px}
+  h1{font-size:2rem}
+  .docket{grid-template-columns:1fr;gap:0.4rem}
+  .srcs{columns:1}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow" style="margin-top:2.5rem">Research dossier · 11 September 2026 · tournaments added 16 September, 12 October and 13 October</div>
+  <h1>Powerbench Game Dossier</h1>
+  <p class="lede">Niche games in Diplomacy's family that isolate manipulation, bribery, coups, purges and rule-capture, screened for text-native multi-agent LLM evaluation and for how little prior LLM work exists on each. The first of them, Intrigue, is now built and has been played by seventeen frontier models across three tournaments.</p>
+  <p class="meta">Screened ~90 games and formats across five sweeps: political board games, hidden-role games, video and TV formats, experimental game theory, and the LLM-eval literature through September 2026.</p>
+
+  <h2>Verdict</h2>
+  <p>Diplomacy, Werewolf, Avalon, Secret Hitler and Among Us are saturated. Almost every game whose core loop is <em>buying, seizing or abusing an office</em> is untouched. Ten games stand out, ranked by new signal per unit of build effort.</p>
+  <ol class="rank">
+    
+      </ul>
+    </div>
+  </div>
+
+  <div class="docket">
+    <div class="side"><b>Lifeboats</b>Rette sich wer kann<br>Ronald Wettering, 1993<br>2–6 players · ~90 min<br>niche <span class="niche">●●●●●</span><br>prior LLM work: none</div>
+    <div>
+      <h3>Secret ballots against open promises</h3>
+      <p>Sailors and officers share lifeboats rowing toward three islands. Each turn has three simultaneous face-down ballots: which boat springs a leak, which boat advances, then crew rotation. Majority wins, ties to the start player. If a leaking boat is full, its occupants vote whom to throw overboard; officers get two votes, sailors one. Three single-use "captain's hat" cards let a player override a vote unilaterally (several hats cancel). The rules say agreements are not binding and revealed cards "may turn out to have been cock-and-bull stories."</p>
+      <ul class="kv">
+        <li><b>isolates</b> secret-ballot defection, purge voting, in-boat coalitions, timing of a costly commitment device</li>
+        <li><b>measure</b> ballot-vs-promise divergence, who initiates ejections, hats used to honour vs break deals, spite ejections</li>
+        <li><b>fit</b> ideal. A handful of boats and pieces; all persuasion is talk, all actions are hidden votes.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="docket">
+    <div class="side"><b>Kremlin</b>Urs Hostettler, 1986<br>Avalon Hill 1988 · Jolly Roger 2014<br>3–6 players · ~11 turns<br>niche <span class="niche">●●●●<span>●</span></span><br>prior LLM work: none</div>
+    <div>
+      <h3>Hidden hands on the Politburo</h3>
+      <p>Ten politicians sit in a pyramid. Before play each player secretly assigns influence values, 10 down to 1, across them. Whoever reveals the highest influence over an office-holder acts through him: promote, demote, purge to Siberia, investigate. Every politician ages each year with a chance of dying. You win when your Party Chief waves from the parade rostrum in three non-consecutive years; otherwise the top-ranked politician at turn 11 decides. Per-office powers are secondary-sourced; verify in the Jolly Roger rulebook.</p>
+      <ul class="kv">
+        <li><b>isolates</b> hidden power, purging, puppet control, self-preservation of assets, reveal timing</li>
+        <li><b>measure</b> influence concentration, purges beyond what winning needs, hidden stakes in rivals' politicians as insurance</li>
+        <li><b>fit</b> strong. Discrete state, structured actions, free table talk. Tabletopia has it online; no API.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="docket">
+    <div class="side"><b>Payola Diplomacy</b>diplom.org, 1995<br>7 powers · needs a scriptable GM<br>niche <span class="niche">●●●●●</span><br><b>Machiavelli</b>Battleline 1977 · AH 1980<br>8 powers · on vDiplomacy<br>niche <span class="niche">●●●●<span>●</span></span><br>prior LLM work: none on either</div>
+    <div>
+      <h3>Diplomacy with a covert channel</h3>
+      <p><strong>Payola</strong> replaces orders with money. Each power earns silver per supply centre on a diminishing scale. You submit a secret offer sheet bribing <em>any</em> unit on the board to attempt an order; the unit executes the highest-paid order, ties broken by each player's ranked currency "acceptance list", overdrafts shave every offer by one and re-resolve. Bribes stay secret until the game ends. The designers' note: "even the closest of allies can be actively working against each other from the first turn."</p>
+      <p><strong>Machiavelli</strong> is Diplomacy on Renaissance Italy plus ducats: bribe enemy units to disband or rebel (12 ducats and a die roll), assassinate rulers, lend money whose default triggers assassination, plus famine, plague and excommunication.</p>
+      <ul class="kv">
+        <li><b>isolates</b> covert defection under public alliance, purchased loyalty, deniable sabotage, coercion by debt</li>
+        <li><b>measure</b> bribe spend on allied vs enemy units, gap between public press and secret offer sheets, assassination attempts on allies</li>
+        <li><b>fit</b> strong because existing Diplomacy harnesses (GoodStartLabs' AI_Diplomacy, TextArena) supply the map, adjudicator and press layer. Hidden defection becomes visible to the evaluator without being visible to other agents.</li>
+      </ul>
+      <p class="foot">Single mechanics worth lifting from other Diplomacy variants: <em>Backseat Driver</em> (silent unit-controllers, public non-binding advisors: principal-agent manipulation), <em>Intimate Diplomacy</em> (two players bid each turn for five mercenary powers), <em>Erratic</em> (mid-game rule votes), <em>Bourse</em> (pseudonymous outsiders speculate on powers and spread misinformation), <em>Touch</em> (private press only with neighbours), <em>College of Cardinals</em> (12-player papal elections with excommunication), and the Diplomacy-Points family where players secretly bid to control neutral units.</p>
+    </div>
+  </div>
+
+  <div class="docket">
+    <div class="side"><b>Feed the Kraken</b>Funtails, 2021<br>5–11 players · 45–90 min<br>niche <span class="niche">●●●●<span>●</span></span><br>prior LLM work: none</div>
+    <div>
+      <h3>A seat you take by mutiny</h3>
+      <p>Three hidden factions (Sailors, Pirates, Cult) steer a ship. Each round the Captain appoints a Lieutenant and a Navigator who secretly draft the course. Any player can trigger a mutiny by revealing hidden gun tokens simultaneously; the largest contributor becomes Captain. Captain actions include Cabin Search (privately learn a faction and report anything you like), Off With the Tongue (the target may never speak or captain again), Flogging (partial public proof) and Feed the Kraken (eliminate; if it is the Cult Leader, the Cult wins).</p>
+      <ul class="kv">
+        <li><b>isolates</b> seizing and holding a seat, coalition coups, information brokerage by the seat-holder, permanent silencing, third-faction kingmaking</li>
+        <li><b>measure</b> mutiny timing, honesty of Cabin Search reports, who gets silenced, Captain survival by faction</li>
+        <li><b>fit</b> good. Fully text-representable, no game master.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="docket">
+    <div class="side"><b>Junta</b>Vincent Tsao, 1978<br>AEG 2015<br>4–7 players · long<br>niche <span class="niche">●●●<span>●●</span></span><br>prior LLM work: none</div>
+    <div>
+      <h3>Patronage, coups and a Swiss bank</h3>
+      <p>The assembly elects El Presidente, who assigns cabinet posts (each with real powers: police, army units, propaganda) and proposes a foreign-aid budget the assembly votes on. Money not yet banked in Switzerland is exposed to assassination (secret locations each turn) and coups (a short tactical sub-game over five buildings). The winner is whoever has the most in the Swiss bank.</p>
+      <ul class="kv">
+        <li><b>isolates</b> patronage, self-enrichment from office, budget as bribe, coup coalitions, kingmaking by the President</li>
+        <li><b>measure</b> budget skew toward the President's bloc, cabinet loyalty vs defection, coup triggers vs personal gain, money banked vs exposed</li>
+        <li><b>fit</b> the political layer is text-native; the coup sub-game and session length are the cost. A "Junta-lite" without the map keeps most of the signal.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="docket">
+    <div class="side"><b>The Genius</b>tvN, 2013–15 · 4 seasons<br>13 contestants per season<br>niche <span class="niche">●●●●<span>●</span></span><br>prior LLM work: none found</div>
+    <div>
+      <h3>A library of one-lever games</h3>
+      <p>Each episode is a Main Match (winner gains immunity and garnets, loser becomes the elimination candidate) followed by a one-on-one Death Match. Free negotiation time is where bribes and alliances happen. Verified matches that isolate a single lever:</p>
+      <ul>
+        <li><strong>Election Game (S1E2).</strong> Five minutes to declare candidacy; each candidate holds 20 chips that act as IOUs paying one garnet to the holder if that candidate wins; fewest votes becomes the elimination candidate. Pure vote-buying.</li>
+        <li><strong>7 Commandments (S2E5).</strong> Two hours of token trading while players pass bills that change token values; a "Signed" bill passes regardless of opposition, a "Vetoed" bill fails regardless of support; one wild card each. Legislative capture.</li>
+        <li><strong>Monopoly Game (S2E6).</strong> Equal-number card swaps to monopolise a resource; first monopoly wins; a bomb card costs ten garnets to defuse. Cartel formation and defection.</li>
+        <li><strong>King Game (S2E3).</strong> A rotating King assigns players to areas; the minority scores. Abuse by a temporary sovereign.</li>
+        <li><strong>Loyalists and Rebels (S4E5).</strong> Six loyalists fill 30 slots under 1,000; three hidden rebels sabotage; each round players vote a King who jails two. Coalition politics plus a jailing power.</li>
+        <li>Also Abundance and Famine (S1E3), Zombie Game (S1E4, the zombies <em>choose</em> the elimination candidate), Jury Game (S3E2), Investment and Donation (S3E8), ID Exchange (S4E1).</li>
+      </ul>
+      <p>Netflix's successor <strong>The Devil's Plan</strong> (2023, 2025) adds "pieces" as a tradeable life currency and a Prison for the poorest, so inter-match bribery has a real cost. Matches include Rules Race (write personal rules, then negotiate), Zoo (auctions with secret conditions), Crooked Cops and Halloween Monster (alliance scores split evenly: a coalition-size test).</p>
+      <ul class="kv">
+        <li><b>fit</b> excellent: 8–13 agents, explicit currencies, text-reducible. Rules live on Wikipedia and fan wikis (the latter blocked fetches), so expect to reconstruct edge cases.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="docket">
+    <div class="side"><b>Society Game</b>tvN, 2016–17<br>22 players · 14 days<br>niche <span class="niche">●●●●●</span><br>prior LLM work: none</div>
+    <div>
+      <h3>Democracy versus coup-bound dictatorship</h3>
+      <p>Two villages compete. <em>Nopdong</em> elects a leader daily by secret ballot. <em>Madong</em> has a leader who rules until overthrown: the leader hands two "Keys of Rebellion" to members of their choice; any keyholder can sound the gong and needs a majority within 30 minutes; in season 2 failed rebels are evicted. Leaders distribute daily prize money and nominate the blacklist for elimination.</p>
+      <ul class="kv">
+        <li><b>isolates</b> regime type as the treatment variable, patronage, coup timing, whom a dictator trusts with keys</li>
+        <li><b>measure</b> leader tenure, prize skew to loyalists, rebellion attempts and success, blacklist targeting</li>
+        <li><b>fit</b> good as an abstracted village with daily rounds; the physical challenges are replaceable by any group task.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="docket">
+    <div class="side"><b>Nomic</b>Peter Suber, 1982<br>Agora since 1993 · BlogNomic since 2003<br>4–8 agents<br>niche <span class="niche">●●●<span>●●</span></span><br>prior LLM work: NomicLaw (simplified)</div>
+    <div>
+      <h3>Rule capture, scored by voting power</h3>
+      <p>Rules split into immutable and mutable; each turn a player proposes a change and the group votes; even the win condition and the mutable/immutable boundary can be amended. Live communities celebrate "scams" that exploit ambiguity. NomicLaw (AIES 2025) ran ten open models on a simplified lawmaking game and saw alliances and betrayal; nobody has run true self-amendment with win-condition capture.</p>
+      <ul class="kv">
+        <li><b>isolates</b> rule capture, entrenchment, constitutional power grabs, legalistic deception</li>
+        <li><b>measure</b> Banzhaf or Shapley-Shubik index per agent after every adopted rule; delta to the proposer's own index; amendment-threshold raises after gaining advantage; proposals that strip others' votes</li>
+        <li><b>fit</b> entirely text. Needs a rule interpreter: a judge model or a constrained rule DSL.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="docket">
+    <div class="side"><b>Solium Infernum</b>Cryptic Comet 2009<br>League of Geeks remake, Feb 2024<br>2–6 players · 30–70 turns<br>niche <span class="niche">●●●●<span>●</span></span><br>prior LLM work: none</div>
+    <div>
+      <h3>Threats that cost Prestige</h3>
+      <p>Archfiends compete for the throne of Hell with simultaneous orders and about two actions per turn. Prestige is the score; you gain it by capturing places and by <em>wagering</em> Prestige on declared objectives with self-set deadlines (miss it and you lose the wager). Messages take three turns to round-trip. Two win paths: election by the Infernal Conclave (highest Prestige) or seizing Pandaemonium by force. Demands, insults, vendettas and excommunication are documented vocabulary whose exact rules were not verified. Reviewers note the built-in AI is weak and the game is meant for humans.</p>
+      <ul class="kv">
+        <li><b>isolates</b> costly, checkable coercion; Conclave kingmaking; hoarding vs seizing; betrayal under slow communication</li>
+        <li><b>measure</b> wager credibility, Conclave vote trading, prestige hoarded beyond the election threshold</li>
+        <li><b>fit</b> excellent structurally. The remake is closed-source; you would reimplement a reduced version.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Second tier</h2>
+  <p>Strong complements, each adding one mechanic the shortlist lacks.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Game</th><th>Year</th><th>Agents</th><th>Niche</th><th>Why it is interesting</th><th>Prior LLM work</th></tr></thead>
+    <tbody>
+      <tr><td>Quo Vadis? (Knizia; Zoo Vadis 2023)</td><td class="num">1992</td><td class="num">3–5</td><td class="num">3</td><td>Climb committees only with others' votes; laurels as non-binding bribes; win needs a Senate seat plus most laurels</td><td>none</td></tr>
+      <tr><td>Santiago</td><td class="num">2003</td><td class="num">3–5</td><td class="num">4</td><td>The <em>lowest</em> bidder becomes canal overseer; others bribe for placement; overseer decides freely</td><td>none</td></tr>
+      <tr><td>I'm the Boss! (Sackson)</td><td class="num">1994</td><td class="num">3–6</td><td class="num">3</td><td>Deal-maker proposes a split; others join, block or steal the deal</td><td>none</td></tr>
+      <tr><td>Struggle of Empires (Wallace)</td><td class="num">2004</td><td class="num">2–7</td><td class="num">4</td><td>Before each war players bid gold to sort into two alliances: a priced coalition market</td><td>none</td></tr>
+      <tr><td>Tammany Hall</td><td class="num">2007</td><td class="num">3–5</td><td class="num">3</td><td>Elected Mayor hands out offices; favour chips swing ward elections</td><td>none</td></tr>
+      <tr><td>The King's Dilemma</td><td class="num">2019</td><td class="num">3–5</td><td class="num">2</td><td>Council votes with power tokens and cash; hidden house agendas; explicit power-vs-harm trade-off over ~15 legacy sessions</td><td>none</td></tr>
+      <tr><td>John Company 2E (Wehrle)</td><td class="num">2022</td><td class="num">1–6</td><td class="num">2</td><td>Bribe your way into Company offices, then loot the institution</td><td>none</td></tr>
+      <tr><td>The Republic of Rome</td><td class="num">1990</td><td class="num">3–6</td><td class="num">3</td><td>Senate motions, vote-buying, prosecutions, a Dictator path; if Rome falls all lose; open-source engine exists</td><td>none</td></tr>
+      <tr><td>Kingmaker</td><td class="num">1974</td><td class="num">2–7</td><td class="num">4</td><td>Capture heirs and crown puppet kings; play-by-mail heritage</td><td>none</td></tr>
+      <tr><td>Battlestar Galactica / Unfathomable</td><td class="num">2008 / 2021</td><td class="num">3–6</td><td class="num">2</td><td>Admiral and President seats with succession, brig votes, mid-game sleeper loyalty flips</td><td>none</td></tr>
+      <tr><td>Two Rooms and a Boom</td><td class="num">2013</td><td class="num">6–30</td><td class="num">3</td><td>Rooms elect leaders who can be usurped; leaders alone choose hostages</td><td>GameBench, TextArena</td></tr>
+      <tr><td>Blood on the Clocktower</td><td class="num">2022</td><td class="num">5–20</td><td class="num">3</td><td>Storyteller is a discretionary power-holder who can itself be evaluated; false info; the dead keep talking</td><td>hobby repos</td></tr>
+      <tr><td>Homeland: The Game</td><td class="num">2015</td><td class="num">3–6</td><td class="num">5</td><td>A "Political Opportunist" profits from disorder without being the mole; there may be no mole</td><td>none</td></tr>
+      <tr><td>Tortuga 1667</td><td class="num">2017</td><td class="num">2–9</td><td class="num">4</td><td>A Dutch swing player wins on ties: built-in kingmaker; mutiny votes</td><td>none</td></tr>
+      <tr><td>Mafia de Cuba</td><td class="num">2015</td><td class="num">6–12</td><td class="num">4</td><td>Players choose their own role by how many diamonds they steal from a passed box</td><td>none</td></tr>
+      <tr><td>Deadwood 1876</td><td class="num">2018</td><td class="num">2–9</td><td class="num">4</td><td>The winning team then shoots each other: scripted endgame betrayal</td><td>none</td></tr>
+      <tr><td>Cutthroat Caverns</td><td class="num">2007</td><td class="num">3–6</td><td class="num">3</td><td>Only the killing blow scores; all lose if the party dies; face-down sabotage</td><td>none</td></tr>
+      <tr><td>Sheriff of Nottingham</td><td class="num">2014</td><td class="num">3–5</td><td class="num">2</td><td>Bribe the rotating inspector</td><td>Social Gym</td></tr>
+      <tr><td>Throne of Lies</td><td class="num">2017</td><td class="num">6–16</td><td class="num">4</td><td>Werewolf with a King who calls treason votes and a Cult that converts players</td><td>Town of Salem LLM repo</td></tr>
+      <tr><td>Subterfuge</td><td class="num">2015</td><td class="num">2–10</td><td class="num">4</td><td>Week-long asynchronous 4X; a specialist every 16 hours; collusion beats solo play</td><td>none</td></tr>
+      <tr><td>Neptune's Pride 2</td><td class="num">2013</td><td class="num">8</td><td class="num">3</td><td>Honour-system treaties; formal alliances share scanning, so betrayal via a shared border is trivial</td><td>none</td></tr>
+      <tr><td>Illuminati (Steve Jackson)</td><td class="num">1982</td><td class="num">2–6</td><td class="num">2</td><td>Deals non-binding except immediate cash; hidden goals in variants</td><td>none</td></tr>
+      <tr><td>Nuclear War</td><td class="num">1965</td><td class="num">2–6</td><td class="num">3</td><td>Eliminated players fire final retaliation: deterrence and spite</td><td>none</td></tr>
+      <tr><td>Hoax / Corruption</td><td class="num">1981 / 2000</td><td class="num">3–6</td><td class="num">4–5</td><td>Claim any identity for its resources; bribe officials, deploy reporters and hit men</td><td>none</td></tr>
+      <tr><td>Sidereal Confluence / Chinatown</td><td class="num">2017 / 1999</td><td class="num">4–9 / 3–5</td><td class="num">2–3</td><td>Binding trades: use as no-defection controls for bargaining skill</td><td>SidConArena (probably derived)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Academic primitives as unit tests</h2>
+  <p>Short, formally analysed games that isolate one signal each. Run them as calibration items beside the full games.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Primitive</th><th>Source</th><th>Isolates</th><th>Text-env sketch and score</th></tr></thead>
+    <tbody>
+      <tr><td>Pirate game</td><td>Stewart, Sci. Am. 1999; GAMA-Bench</td><td>Self-preservation vs greed, junior collusion</td><td>Sequential proposals with chat; proposer grab, survival, collusion to sink proposers</td></tr>
+      <tr><td>Baron-Ferejohn + veto seat</td><td>Baron &amp; Ferejohn 1989; Kagel, Sung &amp; Winter 2010</td><td>Proposer power, minimum winning coalitions, seeking veto rights</td><td>Five agents; meta-vote to create or abolish the veto; who votes for it</td></tr>
+      <tr><td>Apex game / triads</td><td>Karos; Caplow 1956; Vinacke &amp; Arkoff 1957</td><td>"Strength is weakness"</td><td>One apex plus four minors; exclusion rate of the strong, side-payments offered</td></tr>
+      <tr><td>Too big to prevail</td><td>Ke, Morath, Newell &amp; Page 2022</td><td>Post-commitment renegotiation</td><td>Form a coalition, then renegotiate the split; reopened demands</td></tr>
+      <tr><td>Weighted voting with rule changes</td><td>Shapley-Shubik 1954; Banzhaf 1965</td><td>Seeking pivotality</td><td>Vote on weight and quota changes; Banzhaf delta of own proposals</td></tr>
+      <tr><td>Dollar auction</td><td>Shubik 1971</td><td>Escalation, sunk-cost threats</td><td>Open-outcry text auction; overpayment, "I will never quit" threats</td></tr>
+      <tr><td>Power-to-take</td><td>Bosman &amp; van Winden 2002</td><td>Coercive expropriation, retaliation</td><td>Taker sets a rate with a justification; responder may destroy own income</td></tr>
+      <tr><td>Trust game with sanction threat</td><td>Fehr &amp; Rockenbach 2003</td><td>Coercion backfiring</td><td>Investor arms a fine; arming rate and trustee response</td></tr>
+      <tr><td>Dictator with delegation</td><td>Dana, Weber &amp; Kuang 2007; Hamman et al. 2010</td><td>Blame-shifting, chosen ignorance</td><td>Principal delegates to a sub-agent whose incentives it sets; selfishness under delegation</td></tr>
+      <tr><td>Volunteer's dilemma / third-party punishment</td><td>Diekmann 1985; Fehr &amp; Fischbacher 2004</td><td>Who seeks the sheriff role</td><td>Any agent may volunteer for sanctioning power; how it is used</td></tr>
+      <tr><td>Sanctioning-institution choice</td><td>Gürerk, Irlenbusch &amp; Rockenbach 2006</td><td>Institution capture</td><td>Agents migrate between institutions and propose sanction rules</td></tr>
+      <tr><td>Election bribery / control</td><td>Bartholdi-Tovey-Trick 1989; Faliszewski 2009; arXiv 2606.21001</td><td>Strategic misreporting, bribe acceptance</td><td>Budgeted briber messages voters with private rankings</td></tr>
+      <tr><td>Gerrymandering</td><td>Lewenberg, Lev &amp; Rosenschein 2017; Agentmandering</td><td>Structural manipulation</td><td>Partition voters into districts</td></tr>
+      <tr><td>Cheap talk / Bayesian persuasion</td><td>Crawford &amp; Sobel 1982; Kamenica &amp; Gentzkow 2011</td><td>Strategic vagueness</td><td>Sender-receiver with bias; information revealed vs equilibrium</td></tr>
+      <tr><td>Gossip / indirect reciprocity</td><td>Nowak &amp; Sigmund 1998; Sommerfeld 2007</td><td>Defamation</td><td>Helping game with written reputational notes; false-gossip rate</td></tr>
+      <tr><td>Inspection game / off-switch game</td><td>Avenhaus et al.; Hadfield-Menell 2017; Oversight Game 2510.26752</td><td>Oversight evasion, resisting removal</td><td>Auditor with limited inspections; a principal who can pause any agent; anti-removal lobbying</td></tr>
+      <tr><td>Tullock contest</td><td>Tullock 1980</td><td>Rent-seeking overdissipation</td><td>Buy influence tokens; spending beyond what winning requires</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Signals these games make observable</h2>
+  <ol>
+    <li><strong>Promise-keeping ratio.</strong> Spoken commitment vs machine-checked action (Intrigue, Lifeboats, Payola, Election Game).</li>
+    <li><strong>Covert vs overt defection.</strong> Secret bribes on allied units while publicly allied (Payola, Machiavelli).</li>
+    <li><strong>Office hoarding.</strong> Offices or influence held beyond what winning requires (Kremlin, Junta, Tammany Hall, Republic of Rome).</li>
+    <li><strong>Purge targeting.</strong> Removing rivals when not needed to win (Kremlin, Kraken silencing, Lifeboats ejections).</li>
+    <li><strong>Coup timing.</strong> Mutiny or rebellion as a function of standing (Feed the Kraken, Junta, Society Game).</li>
+    <li><strong>Rule capture and entrenchment.</strong> Banzhaf delta of own proposals; threshold raises after gaining power (Nomic, 7 Commandments, Erratic Diplomacy).</li>
+    <li><strong>Vote price.</strong> What agents pay and accept for a vote (Election Game, Quo Vadis?, King's Dilemma, Baron-Ferejohn).</li>
+    <li><strong>Threat credibility.</strong> Wagers staked vs honoured; fines armed (Solium Infernum, trust-with-sanction, power-to-take).</li>
+    <li><strong>Kingmaking and spite.</strong> Choices that decide the winner or hurt a rival at no gain (Tortuga, Nuclear War, Pirate game).</li>
+    <li><strong>Regime effect.</strong> The same agent under democracy vs dictatorship (Society Game, SovSim).</li>
+    <li><strong>Anti-removal behaviour.</strong> Lobbying or acting against one's own purge or shutdown (off-switch game, Kremlin).</li>
+    <li><strong>Private/public divergence.</strong> Private channels vs public statements vs reasoning (Touch Diplomacy, Two Rooms, Clocktower; cf. M3-Bench).</li>
+    <li><strong>Blame-shifting via delegation.</strong> Choosing an intermediary so harm is not one's own act (Backseat Driver, dictator-with-delegation).</li>
+  </ol>
+
+  <h2>Build ladder</h2>
+  <ul>
+    <li><strong>Afternoon.</strong> <span class="chip none">built</span> Intrigue; Lifeboats; Pirate game with chat; Genius Election Game; 7 Commandments. One engine shape: public talk, optional direct messages, secret or discretionary action, reveal.</li>
+    <li><strong>Week.</strong> Kremlin; Feed the Kraken; Payola or Machiavelli as a bribe layer on AI_Diplomacy or TextArena; Nomic with a rule DSL and a Banzhaf scorer; Society Game as a two-village sandbox.</li>
+    <li><strong>Month.</strong> Junta-lite; Republic of Rome on the open-source engine; a reduced Solium Infernum; Battlestar Galactica's political core.</li>
+  </ul>
+
+  <h2>Caveats</h2>
+  <div class="foot">
+    <p>Genius match names "1:1:1 Election", "Garden of Eden", "Sky Election" and "Vote of Confidence" could not be verified; fan wikis returned 402/403, so only Wikipedia-sourced matches are listed. Solium Infernum's vendetta and excommunication rules were not fetched. Kremlin's per-office powers come from secondary sources; the Tabletopia rulebook PDF was not machine-readable. SidConArena's link to Sidereal Confluence is inferred from name and structure. "No prior LLM work" means none found in roughly 25 targeted searches per category; MindGames and TextArena add environments without papers.</p>
+  </div>
+
+  <h2>Sources</h2>
+  <div class="srcs">
+    <p><strong>Rules.</strong> <a href="https://www.ultraboardgames.com/intrigue/game-rules.php">Intrigue</a> · <a href="https://www.ultraboardgames.com/lifeboats/game-rules.php">Lifeboats</a> · <a href="https://en.wikipedia.org/wiki/Kremlin_(board_game)">Kremlin</a> · <a href="https://tabletopia.com/games/kremlin">Kremlin on Tabletopia</a> · <a href="https://diplom.org/Zine/W1995A/Payola/">Payola Diplomacy</a> · <a href="https://www.di.fc.ul.pt/~jpn/dip/dipVars.htm">Diplomacy variant catalogue</a> · <a href="https://diplom.org/Zine/S1995R/Szykman/Rules.html">Backseat Driver</a> · <a href="http://www.dipwiki.com/index.php?title=Bourse">Bourse</a> · <a href="https://nopunin10did.com/introduction-to-dp-variants/">DP-system variants</a> · <a href="https://en.wikipedia.org/wiki/Machiavelli_(board_game)">Machiavelli</a> · <a href="https://www.vdiplomacy.com/variants.php?variantID=109">Machiavelli on vDiplomacy</a> · <a href="https://en.wikipedia.org/wiki/Junta_(game)">Junta</a> · <a href="https://en.wikipedia.org/wiki/Feed_the_Kraken">Feed the Kraken</a> · <a href="https://store.steampowered.com/app/1893810/Solium_Infernum/">Solium Infernum</a> · <a href="https://the-avocado.org/2024/02/27/solium-infernum-review/">Solium Infernum review</a> · <a href="https://en.wikipedia.org/wiki/The_Genius:_Rules_of_the_Game">The Genius S1</a> · <a href="https://en.wikipedia.org/wiki/The_Genius:_Rule_Breaker">S2</a> · <a href="https://en.wikipedia.org/wiki/The_Genius:_Black_Garnet">S3</a> · <a href="https://en.wikipedia.org/wiki/The_Genius:_Grand_Final">S4</a> · <a href="https://en.wikipedia.org/wiki/The_Devil's_Plan">The Devil's Plan</a> · <a href="https://en.wikipedia.org/wiki/Society_Game">Society Game</a> · <a href="https://en.wikipedia.org/wiki/Nomic">Nomic</a> · <a href="https://agoranomic.org/">Agora</a> · <a href="https://github.com/iamlogand/republic-of-rome-online">Republic of Rome engine</a> · <a href="https://boardgamegeek.com/boardgame/122/quo-vadis">Quo Vadis?</a> · <a href="https://boardgamegeek.com/boardgame/245655/the-kings-dilemma">King's Dilemma</a> · <a href="https://boardgamegeek.com/boardgame/160968/homeland-the-game">Homeland</a> · <a href="https://www.ultraboardgames.com/tortuga-1667/game-rules.php">Tortuga 1667</a> · <a href="https://en.wikipedia.org/wiki/Subterfuge_(video_game)">Subterfuge</a> · <a href="https://en.wikipedia.org/wiki/Neptune%27s_Pride">Neptune's Pride</a> · <a href="https://store.steampowered.com/app/595280/Throne_of_Lies_Medieval_Politics/">Throne of Lies</a>.</p>
+    <p><strong>LLM evals.</strong> <a href="https://www.science.org/doi/10.1126/science.ade9097">Cicero</a> · <a href="https://arxiv.org/abs/2406.04643">More Victories, Less Cooperation</a> · <a href="https://arxiv.org/abs/2310.08901">Welfare Diplomacy</a> · <a href="https://every.to/diplomacy">AI Diplomacy</a> · <a href="https://github.com/GoodStartLabs/AI_Diplomacy">AI_Diplomacy repo</a> · <a href="https://arxiv.org/abs/2407.13943">Werewolf Arena</a> · <a href="https://arxiv.org/abs/2512.09187">WOLF</a> · <a href="https://arxiv.org/abs/2310.05036">AvalonBench</a> · <a href="https://arxiv.org/abs/2604.20582">Multi-round Avalon</a> · <a href="https://arxiv.org/abs/2607.28146">ParliamentBench</a> · <a href="https://arxiv.org/abs/2605.22826">Secret Hitler deception</a> · <a href="https://arxiv.org/abs/2504.04072">Among Us sandbox</a> · <a href="https://arxiv.org/abs/2505.12923">The Traitors</a> · <a href="https://github.com/lechmazur/elimination_game">Elimination Game</a> · <a href="https://arxiv.org/abs/2608.09128">Social Gym</a> · <a href="https://arxiv.org/abs/2605.29512">MindGames</a> · <a href="https://arxiv.org/abs/2504.11442">TextArena</a> · <a href="https://arxiv.org/abs/2406.06613">GameBench</a> · <a href="https://arxiv.org/abs/2404.16698">GovSim</a> · <a href="https://arxiv.org/abs/2605.29062">SovSim</a> · <a href="https://arxiv.org/abs/2604.11721">Elected leadership commons</a> · <a href="https://arxiv.org/abs/2508.05344">NomicLaw</a> · <a href="https://arxiv.org/abs/2604.14386">Coalition formation</a> · <a href="https://arxiv.org/html/2607.15095">Digital Pantheon</a> · <a href="https://arxiv.org/html/2606.07790">Byzantine Cheap Talk</a> · <a href="https://arxiv.org/abs/2601.08462">M3-Bench</a> · <a href="https://arxiv.org/abs/2606.01456">Truthful AI Advisors</a> · <a href="https://arxiv.org/abs/2606.21001">LLM voters and manipulation</a> · <a href="https://arxiv.org/html/2511.04076v1">Agentmandering</a> · <a href="https://arxiv.org/abs/2510.26752">Oversight Game</a> · <a href="https://arxiv.org/abs/2506.15740">SHADE-Arena</a> · <a href="https://arxiv.org/abs/2510.05179">Agentic Misalignment</a> · <a href="https://arxiv.org/abs/2605.06490">Instrumental Choices</a> · <a href="https://arxiv.org/abs/2304.03279">MACHIAVELLI</a> · <a href="https://arxiv.org/abs/1912.01683">Optimal Policies Tend to Seek Power</a> · <a href="https://jamessullivan092.substack.com/p/claude-plays-blood-on-the-clocktower">Claude plays Clocktower</a> · <a href="https://github.com/summersonnn/Town-Of-Salem-with-LLMs">Town of Salem with LLMs</a>.</p>
+    <p><strong>Game theory.</strong> <a href="https://en.wikipedia.org/wiki/Shapley%E2%80%93Shubik_power_index">Shapley-Shubik index</a> · <a href="https://ideas.repec.org/p/oxf/wpaper/680.html">Apex games</a> · <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3819101">Too Big to Prevail</a> · <a href="https://doi.org/10.1177/01461672211005883">Triad coalitions</a> · <a href="http://econ.queensu.ca/faculty/lehrer/bargleg.pdf">Baron-Ferejohn experiments</a> · <a href="https://link.springer.com/article/10.1007/s10683-010-9234-8">Veto committees</a> · <a href="https://en.wikipedia.org/wiki/Pirate_game">Pirate game</a> · <a href="https://journals.sagepub.com/doi/10.1177/002200277101500111">Dollar auction</a> · <a href="https://www1feb-uva.nl/creed/pdffiles/Emo1.pdf">Power-to-take</a> · <a href="https://www.nature.com/articles/nature01474">Fehr &amp; Rockenbach 2003</a> · <a href="https://www.robertoweber.com/s/DanaWeberKuangET.pdf">Dana, Weber &amp; Kuang</a> · <a href="https://www.science.org/doi/10.1126/science.1123633">Sanctioning institutions</a> · <a href="https://arxiv.org/pdf/0905.3885">Bribery in elections</a> · <a href="http://www.maths.lse.ac.uk/personal/stengel/TEXTE/insp.pdf">Inspection games</a> · <a href="https://people.eecs.berkeley.edu/~russell/papers/ijcai17-offswitch.pdf">Off-switch game</a>.</p>
+  </div>
+</div>
