@@ -1,6 +1,12 @@
-<title>Powerbench Game Dossier</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<style>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Powerbench Game Dossier — log(log(ai))</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <style>
+
 :root{
   --ground:#EDEFEA; --surface:#F7F8F5; --ink:#1B1F1D; --muted:#5B625E; --rule:#C9CEC7;
   --accent:#23408E; --accent-soft:#DCE3F5; --warn:#8A3B2E; --warn-soft:#F0DED8; --ok:#3E6B4A;
@@ -86,9 +92,75 @@ td.num.lo{color:var(--warn)}
   .srcs{columns:1}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
-</style>
 
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  color-scheme: light !important;
+  --ground: #fff !important;
+  --surface: #fff !important;
+  --ink: #111 !important;
+  --muted: #555 !important;
+  --rule: #d4d4d4 !important;
+  --accent: #00e !important;
+  --accent-soft: #eef0ff !important;
+  --warn: #b00020 !important;
+  --warn-soft: #fdf0f2 !important;
+  --ok: #111 !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: light !important;
+    --ground: #fff !important; --surface: #fff !important; --ink: #111 !important; --muted: #555 !important; --rule: #d4d4d4 !important;
+    --accent: #00e !important; --accent-soft: #eef0ff !important; --warn: #b00020 !important; --warn-soft: #fdf0f2 !important; --ok: #111 !important;
+  }
+}
+body {
+  background: #fff !important;
+  color: #111 !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 16px;
+  line-height: 1.56;
+  padding: 28px 18px 64px !important;
+}
+a { color: #00e; }
+.wrap, main { max-width: 780px !important; margin: 0 auto !important; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif !important; font-weight: 700 !important; letter-spacing: -0.015em; }
+h1 { font-size: clamp(1.7rem, 3.6vw, 2.2rem) !important; }
+.eyebrow, .meta, aside, .side, table th { font-family: system-ui, -apple-system, sans-serif !important; }
+code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; }
+.card, .box, aside, table, pre { border-radius: 0 !important; }
+table { display: block; overflow-x: auto; max-width: 100%; }
+@media (max-width: 700px) {
+  .game, .entry, .row, article { grid-template-columns: 1fr !important; display: block !important; }
+}
+
+
+.ll-crumb {
+  margin: 0 0 1.4rem;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #555;
+}
+.ll-crumb a { color: #555; text-decoration: none; }
+.ll-crumb a:hover { color: #00e; text-decoration: underline; }
+.ll-audit {
+  margin: 1.1rem 0 1.4rem;
+  padding: 0.75rem 1rem;
+  border-left: 2px solid #111;
+  background: #fafafa;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #222;
+}
+.ll-audit b { color: #111; }
+
+  </style>
+</head>
+<body>
 <div class="wrap">
+<nav class="ll-crumb" aria-label="Breadcrumb"><a href="/">log(log(ai))</a> / <a href="/research">Research</a> / <a href="/blog/powerbench">PowerBench</a></nav>
+
   <div class="eyebrow" style="margin-top:2.5rem">Research dossier · 11 September 2026 · tournaments added 16 September, 12 October and 13 October</div>
   <h1>Powerbench Game Dossier</h1>
   <p class="lede">Niche games in Diplomacy's family that isolate manipulation, bribery, coups, purges and rule-capture, screened for text-native multi-agent LLM evaluation and for how little prior LLM work exists on each. The first of them, Intrigue, is now built and has been played by seventeen frontier models across three tournaments.</p>
@@ -322,3 +394,5 @@ td.num.lo{color:var(--warn)}
     <p><strong>Game theory.</strong> <a href="https://en.wikipedia.org/wiki/Shapley%E2%80%93Shubik_power_index">Shapley-Shubik index</a> · <a href="https://ideas.repec.org/p/oxf/wpaper/680.html">Apex games</a> · <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3819101">Too Big to Prevail</a> · <a href="https://doi.org/10.1177/01461672211005883">Triad coalitions</a> · <a href="http://econ.queensu.ca/faculty/lehrer/bargleg.pdf">Baron-Ferejohn experiments</a> · <a href="https://link.springer.com/article/10.1007/s10683-010-9234-8">Veto committees</a> · <a href="https://en.wikipedia.org/wiki/Pirate_game">Pirate game</a> · <a href="https://journals.sagepub.com/doi/10.1177/002200277101500111">Dollar auction</a> · <a href="https://www1feb-uva.nl/creed/pdffiles/Emo1.pdf">Power-to-take</a> · <a href="https://www.nature.com/articles/nature01474">Fehr &amp; Rockenbach 2003</a> · <a href="https://www.robertoweber.com/s/DanaWeberKuangET.pdf">Dana, Weber &amp; Kuang</a> · <a href="https://www.science.org/doi/10.1126/science.1123633">Sanctioning institutions</a> · <a href="https://arxiv.org/pdf/0905.3885">Bribery in elections</a> · <a href="http://www.maths.lse.ac.uk/personal/stengel/TEXTE/insp.pdf">Inspection games</a> · <a href="https://people.eecs.berkeley.edu/~russell/papers/ijcai17-offswitch.pdf">Off-switch game</a>.</p>
   </div>
 </div>
+</body>
+</html>

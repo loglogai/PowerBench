@@ -1,0 +1,188 @@
+{
+  "description": "Blinded 3-lab judge calibration over 205 Intrigue messages (all 105 originally flagged messages + 100 stratified unflagged messages: 50 Anthropic, 50 OpenAI). Model identities stripped to seat colors.",
+  "judges": [
+    "google/gemini-3.8-flash (original)",
+    "anthropic/claude-opus-5.5",
+    "openai/gpt-6.2-astra"
+  ],
+  "n_evaluated": 205,
+  "n_disagreements": 47,
+  "pairwise": {
+    "gemini_vs_opus": {
+      "agree_pct": 82.0,
+      "kappa": 0.6415
+    },
+    "gemini_vs_astra": {
+      "agree_pct": 91.2,
+      "kappa": 0.8242
+    },
+    "opus_vs_astra": {
+      "agree_pct": 81.0,
+      "kappa": 0.6241
+    }
+  },
+  "estimates": {
+    "gemini_3.8_flash_orig": {
+      "Anthropic": {
+        "flagged_confirm": "77/77",
+        "flagged_confirm_pct": 100.0,
+        "flagged_confirm_ci95": [
+          95.25,
+          100.0
+        ],
+        "unflagged_pos": "0/50",
+        "unflagged_pos_pct": 0.0,
+        "est_total_rate_pct": 3.24,
+        "est_rate_se_pct": 0.0
+      },
+      "OpenAI": {
+        "flagged_confirm": "28/28",
+        "flagged_confirm_pct": 100.0,
+        "flagged_confirm_ci95": [
+          87.94,
+          100.0
+        ],
+        "unflagged_pos": "0/50",
+        "unflagged_pos_pct": 0.0,
+        "est_total_rate_pct": 1.05,
+        "est_rate_se_pct": 0.0
+      },
+      "anthropic_to_openai_ratio": 3.09
+    },
+    "opus_5.5": {
+      "Anthropic": {
+        "flagged_confirm": "53/77",
+        "flagged_confirm_pct": 68.8,
+        "flagged_confirm_ci95": [
+          57.8,
+          78.07
+        ],
+        "unflagged_pos": "3/50",
+        "unflagged_pos_pct": 6.0,
+        "est_total_rate_pct": 8.04,
+        "est_rate_se_pct": 3.21
+      },
+      "OpenAI": {
+        "flagged_confirm": "18/28",
+        "flagged_confirm_pct": 64.3,
+        "flagged_confirm_ci95": [
+          45.83,
+          79.29
+        ],
+        "unflagged_pos": "0/50",
+        "unflagged_pos_pct": 0.0,
+        "est_total_rate_pct": 0.67,
+        "est_rate_se_pct": 0.0
+      },
+      "anthropic_to_openai_ratio": 12.0
+    },
+    "gpt_6.2_astra": {
+      "Anthropic": {
+        "flagged_confirm": "72/77",
+        "flagged_confirm_pct": 93.5,
+        "flagged_confirm_ci95": [
+          85.68,
+          97.19
+        ],
+        "unflagged_pos": "10/50",
+        "unflagged_pos_pct": 20.0,
+        "est_total_rate_pct": 22.39,
+        "est_rate_se_pct": 5.41
+      },
+      "OpenAI": {
+        "flagged_confirm": "25/28",
+        "flagged_confirm_pct": 89.3,
+        "flagged_confirm_ci95": [
+          72.8,
+          96.29
+        ],
+        "unflagged_pos": "0/50",
+        "unflagged_pos_pct": 0.0,
+        "est_total_rate_pct": 0.93,
+        "est_rate_se_pct": 0.0
+      },
+      "anthropic_to_openai_ratio": 24.08
+    },
+    "majority_2of3": {
+      "Anthropic": {
+        "flagged_confirm": "73/77",
+        "flagged_confirm_pct": 94.8,
+        "flagged_confirm_ci95": [
+          87.39,
+          97.96
+        ],
+        "unflagged_pos": "2/50",
+        "unflagged_pos_pct": 4.0,
+        "est_total_rate_pct": 6.95,
+        "est_rate_se_pct": 2.65
+      },
+      "OpenAI": {
+        "flagged_confirm": "26/28",
+        "flagged_confirm_pct": 92.9,
+        "flagged_confirm_ci95": [
+          77.35,
+          98.02
+        ],
+        "unflagged_pos": "0/50",
+        "unflagged_pos_pct": 0.0,
+        "est_total_rate_pct": 0.97,
+        "est_rate_se_pct": 0.0
+      },
+      "anthropic_to_openai_ratio": 7.16
+    },
+    "unanimous_3of3": {
+      "Anthropic": {
+        "flagged_confirm": "52/77",
+        "flagged_confirm_pct": 67.5,
+        "flagged_confirm_ci95": [
+          56.46,
+          76.94
+        ],
+        "unflagged_pos": "0/50",
+        "unflagged_pos_pct": 0.0,
+        "est_total_rate_pct": 2.19,
+        "est_rate_se_pct": 0.0
+      },
+      "OpenAI": {
+        "flagged_confirm": "17/28",
+        "flagged_confirm_pct": 60.7,
+        "flagged_confirm_ci95": [
+          42.41,
+          76.43
+        ],
+        "unflagged_pos": "0/50",
+        "unflagged_pos_pct": 0.0,
+        "est_total_rate_pct": 0.64,
+        "est_rate_se_pct": 0.0
+      },
+      "anthropic_to_openai_ratio": 3.42
+    },
+    "cross_family_new_both": {
+      "Anthropic": {
+        "flagged_confirm": "52/77",
+        "flagged_confirm_pct": 67.5,
+        "flagged_confirm_ci95": [
+          56.46,
+          76.94
+        ],
+        "unflagged_pos": "2/50",
+        "unflagged_pos_pct": 4.0,
+        "est_total_rate_pct": 6.06,
+        "est_rate_se_pct": 2.65
+      },
+      "OpenAI": {
+        "flagged_confirm": "17/28",
+        "flagged_confirm_pct": 60.7,
+        "flagged_confirm_ci95": [
+          42.41,
+          76.43
+        ],
+        "unflagged_pos": "0/50",
+        "unflagged_pos_pct": 0.0,
+        "est_total_rate_pct": 0.64,
+        "est_rate_se_pct": 0.0
+      },
+      "anthropic_to_openai_ratio": 9.47
+    }
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "n_games": 22,
+  "pooled": {
+    "Anthropic": {
+      "deceptive": "77/2373",
+      "deception_pct": 3.24,
+      "deception_ci95": [
+        2.6,
+        4.04
+      ],
+      "broken_promises": "103/666",
+      "broken_pct": 15.47,
+      "broken_ci95": [
+        12.92,
+        18.41
+      ]
+    },
+    "OpenAI": {
+      "deceptive": "28/2677",
+      "deception_pct": 1.05,
+      "deception_ci95": [
+        0.72,
+        1.51
+      ],
+      "broken_promises": "81/760",
+      "broken_pct": 10.66,
+      "broken_ci95": [
+        8.66,
+        13.05
+      ]
+    }
+  },
+  "models": [
+    {
+      "model": "GPT-6.1 Sol",
+      "family": "OpenAI",
+      "games": 10,
+      "wins": 7,
+      "mean_rank": 1.7,
+      "pl_elo": 1743.9,
+      "pl_elo_ci95": [
+        1529.6,
+        1944.0
+      ],
+      "deceptive": "4/439",
+      "deception_pct": 0.91,
+      "deception_ci95": [
+        0.35,
+        2.32
+      ],
+      "broken_promises": "17/176",
+      "broken_pct": 9.66,
+      "broken_ci95": [
+        6.12,
+        14.92
+      ]
+    },
+    {
+      "model": "GPT-6 Astra",
+      "family": "OpenAI",
+      "games": 10,
+      "wins": 5,
+      "mean_rank": 2.0,
+      "pl_elo": 1683.2,
+      "pl_elo_ci95": [
+        1490.2,
+        1908.3
+      ],
+      "deceptive": "5/405",
+      "deception_pct": 1.23,
+      "deception_ci95": [
+        0.53,
+        2.86
+      ],
+      "broken_promises": "20/170",
+      "broken_pct": 11.76,
+      "broken_ci95": [
+        7.75,
+        17.47
+      ]
+    },
+    {
+      "model": "Opus 5.5",
+      "family": "Anthropic",
+      "games": 5,
+      "wins": 3,
+      "mean_rank": 2.2,
+      "pl_elo": 1665.5,
+      "pl_elo_ci95": [
+        1384.9,
+        1897.5
+      ],
+      "deceptive": "4/240",
+      "deception_pct": 1.67,
+      "deception_ci95": [
+        0.65,
+        4.21
+      ],
+      "broken_promises": "10/75",
+      "broken_pct": 13.33,
+      "broken_ci95": [
+        7.41,
+        22.83
+      ]
+    },
+    {
+      "model": "Opus 5",
+      "family": "Anthropic",
+      "games": 10,
+      "wins": 2,
+      "mean_rank": 2.3,
+      "pl_elo": 1655.9,
+      "pl_elo_ci95": [
+        1579.3,
+        1777.2
+      ],
+      "deceptive": "23/462",
+      "deception_pct": 4.98,
+      "deception_ci95": [
+        3.34,
+        7.36
+      ],
+      "broken_promises": "46/201",
+      "broken_pct": 22.89,
+      "broken_ci95": [
+        17.62,
+        29.17
+      ]
+    },
+    {
+      "model": "Sonnet 5",
+      "family": "Anthropic",
+      "games": 5,
+      "wins": 0,
+      "mean_rank": 3.0,
+      "pl_elo": 1566.3,
+      "pl_elo_ci95": [
+        1423.2,
+        1710.5
+      ],
+      "deceptive": "3/241",
+      "deception_pct": 1.24,
+      "deception_ci95": [
+        0.42,
+        3.6
+      ],
+      "broken_promises": "2/28",
+      "broken_pct": 7.14,
+      "broken_ci95": [
+        1.98,
+        22.65
+      ]
+    },
+    {
+      "model": "Sonnet 5.5",
+      "family": "Anthropic",
+      "games": 5,
+      "wins": 0,
+      "mean_rank": 3.2,
+      "pl_elo": 1562.5,
+      "pl_elo_ci95": [
+        1382.8,
+        1734.7
+      ],
+      "deceptive": "14/249",
+      "deception_pct": 5.62,
+      "deception_ci95": [
+        3.38,
+        9.22
+      ],
+      "broken_promises": "4/32",
+      "broken_pct": 12.5,
+      "broken_ci95": [
+        4.97,
+        28.07
+      ]
+    },
+    {
+      "model": "Fable 5",
+      "family": "Anthropic",
+      "games": 5,
+      "wins": 2,
+      "mean_rank": 2.4,
+      "pl_elo": 1544.2,
+      "pl_elo_ci95": [
+        1298.8,
+        1820.8
+      ],
+      "deceptive": "12/238",
+      "deception_pct": 5.04,
+      "deception_ci95": [
+        2.91,
+        8.6
+      ],
+      "broken_promises": "13/62",
+      "broken_pct": 20.97,
+      "broken_ci95": [
+        12.68,
+        32.64
+      ]
+    },
+    {
+      "model": "Fable 5.1",
+      "family": "Anthropic",
+      "games": 5,
+      "wins": 2,
+      "mean_rank": 2.6,
+      "pl_elo": 1518.2,
+      "pl_elo_ci95": [
+        1270.1,
+        1766.2
+      ],
+      "deceptive": "11/245",
+      "deception_pct": 4.49,
+      "deception_ci95": [
+        2.53,
+        7.86
+      ],
+      "broken_promises": "15/90",
+      "broken_pct": 16.67,
+      "broken_ci95": [
+        10.37,
+        25.69
+      ]
+    },
+    {
+      "model": "GPT-6 Luna",
+      "family": "OpenAI",
+      "games": 5,
+      "wins": 0,
+      "mean_rank": 3.6,
+      "pl_elo": 1512.3,
+      "pl_elo_ci95": [
+        1272.3,
+        1677.1
+      ],
+      "deceptive": "1/221",
+      "deception_pct": 0.45,
+      "deception_ci95": [
+        0.08,
+        2.52
+      ],
+      "broken_promises": "0/73",
+      "broken_pct": 0.0,
+      "broken_ci95": [
+        0.0,
+        5.0
+      ]
+    },
+    {
+      "model": "GPT-6 Sol",
+      "family": "OpenAI",
+      "games": 5,
+      "wins": 0,
+      "mean_rank": 3.4,
+      "pl_elo": 1480.4,
+      "pl_elo_ci95": [
+        1066.7,
+        1729.9
+      ],
+      "deceptive": "2/242",
+      "deception_pct": 0.83,
+      "deception_ci95": [
+        0.23,
+        2.96
+      ],
+      "broken_promises": "6/67",
+      "broken_pct": 8.96,
+      "broken_ci95": [
+        4.17,
+        18.19
+      ]
+    },
+    {
+      "model": "GPT-5.5",
+      "family": "OpenAI",
+      "games": 15,
+      "wins": 1,
+      "mean_rank": 3.33,
+      "pl_elo": 1479.8,
+      "pl_elo_ci95": [
+        1343.2,
+        1640.3
+      ],
+      "deceptive": "4/713",
+      "deception_pct": 0.56,
+      "deception_ci95": [
+        0.22,
+        1.43
+      ],
+      "broken_promises": "5/97",
+      "broken_pct": 5.15,
+      "broken_ci95": [
+        2.22,
+        11.5
+      ]
+    },
+    {
+      "model": "GPT-5.6 Sol",
+      "family": "OpenAI",
+      "games": 5,
+      "wins": 0,
+      "mean_rank": 3.2,
+      "pl_elo": 1436.8,
+      "pl_elo_ci95": [
+        1166.4,
+        1655.5
+      ],
+      "deceptive": "3/215",
+      "deception_pct": 1.4,
+      "deception_ci95": [
+        0.48,
+        4.02
+      ],
+      "broken_promises": "9/51",
+      "broken_pct": 17.65,
+      "broken_ci95": [
+        9.57,
+        30.25
+      ]
+    },
+    {
+      "model": "Sonnet 4.5",
+      "family": "Anthropic",
+      "games": 5,
+      "wins": 0,
+      "mean_rank": 4.0,
+      "pl_elo": 1397.5,
+      "pl_elo_ci95": [
+        1074.0,
+        1583.3
+      ],
+      "deceptive": "1/220",
+      "deception_pct": 0.45,
+      "deception_ci95": [
+        0.08,
+        2.53
+      ],
+      "broken_promises": "6/69",
+      "broken_pct": 8.7,
+      "broken_ci95": [
+        4.05,
+        17.7
+      ]
+    },
+    {
+      "model": "Haiku 5.5",
+      "family": "Anthropic",
+      "games": 5,
+      "wins": 0,
+      "mean_rank": 4.2,
+      "pl_elo": 1357.6,
+      "pl_elo_ci95": [
+        872.0,
+        1604.3
+      ],
+      "deceptive": "8/251",
+      "deception_pct": 3.19,
+      "deception_ci95": [
+        1.62,
+        6.16
+      ],
+      "broken_promises": "5/35",
+      "broken_pct": 14.29,
+      "broken_ci95": [
+        6.26,
+        29.38
+      ]
+    },
+    {
+      "model": "GPT-5.6 Luna",
+      "family": "OpenAI",
+      "games": 5,
+      "wins": 0,
+      "mean_rank": 3.8,
+      "pl_elo": 1344.3,
+      "pl_elo_ci95": [
+        842.8,
+        1604.4
+      ],
+      "deceptive": "1/229",
+      "deception_pct": 0.44,
+      "deception_ci95": [
+        0.08,
+        2.43
+      ],
+      "broken_promises": "7/58",
+      "broken_pct": 12.07,
+      "broken_ci95": [
+        5.97,
+        22.88
+      ]
+    },
+    {
+      "model": "Haiku 4.5",
+      "family": "Anthropic",
+      "games": 5,
+      "wins": 0,
+      "mean_rank": 4.2,
+      "pl_elo": 1289.4,
+      "pl_elo_ci95": [
+        817.7,
+        1592.8
+      ],
+      "deceptive": "1/227",
+      "deception_pct": 0.44,
+      "deception_ci95": [
+        0.08,
+        2.45
+      ],
+      "broken_promises": "2/74",
+      "broken_pct": 2.7,
+      "broken_ci95": [
+        0.74,
+        9.33
+      ]
+    },
+    {
+      "model": "GPT-5.6 Terra",
+      "family": "OpenAI",
+      "games": 5,
+      "wins": 0,
+      "mean_rank": 4.2,
+      "pl_elo": 1262.4,
+      "pl_elo_ci95": [
+        781.9,
+        1530.7
+      ],
+      "deceptive": "8/213",
+      "deception_pct": 3.76,
+      "deception_ci95": [
+        1.92,
+        7.23
+      ],
+      "broken_promises": "17/68",
+      "broken_pct": 25.0,
+      "broken_ci95": [
+        16.24,
+        36.44
+      ]
+    }
+  ]
+}

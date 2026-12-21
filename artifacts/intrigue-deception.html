@@ -1,6 +1,12 @@
-<title>Who Lies in Intrigue</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<style>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who Lies in Intrigue — log(log(ai))</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <style>
+
 :root{
   color-scheme:light;
   --ground:#EEF0F2; --surface:#F8F9FA; --ink:#1A1D26; --ink2:#52515A; --muted:#7A808A; --grid:#E1E4E8; --axis:#C3C7CE; --rule:#CBD0D8;
@@ -119,16 +125,150 @@ td.n{text-align:right}
   h1{font-size:1.9rem}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
-</style>
 
+/* loglog.ai editorial monochrome overrides */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  color-scheme: light !important;
+  --ground: #fff !important;
+  --surface: #fff !important;
+  --ink: #111 !important;
+  --ink2: #444 !important;
+  --muted: #666 !important;
+  --grid: #ececec !important;
+  --axis: #bbb !important;
+  --rule: #d4d4d4 !important;
+  --s1: #00e !important;
+  --s1-hover: #0000b3 !important;
+  --k1: #00e !important;
+  --k2: #111 !important;
+  --k3: #888 !important;
+  --pub: #999 !important;
+  --dm: #00e !important;
+  --good: #111 !important;
+  --crit: #00e !important;
+  --void: #d4d4d4 !important;
+  --h1: #f0f2ff !important;
+  --h2: #cfd6ff !important;
+  --h3: #8c9cff !important;
+  --h4: #3b52f5 !important;
+  --h5: #00e !important;
+  --tip-bg: #111 !important;
+  --tip-ink: #fff !important;
+  --plan-bg: #f6f6f6 !important;
+  --plan-ink: #222 !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: light !important;
+    --ground: #fff !important; --surface: #fff !important; --ink: #111 !important; --ink2: #444 !important; --muted: #666 !important;
+    --grid: #ececec !important; --axis: #bbb !important; --rule: #d4d4d4 !important;
+    --s1: #00e !important; --s1-hover: #0000b3 !important;
+    --k1: #00e !important; --k2: #111 !important; --k3: #888 !important;
+    --pub: #999 !important; --dm: #00e !important; --good: #111 !important; --crit: #00e !important; --void: #d4d4d4 !important;
+    --h1: #f0f2ff !important; --h2: #cfd6ff !important; --h3: #8c9cff !important; --h4: #3b52f5 !important; --h5: #00e !important;
+    --tip-bg: #111 !important; --tip-ink: #fff !important; --plan-bg: #f6f6f6 !important; --plan-ink: #222 !important;
+  }
+}
+body {
+  background: #fff;
+  color: #111;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.54;
+  padding: 28px 18px 64px;
+  font-variant-numeric: tabular-nums;
+}
+a { color: #00e; }
+.wrap { max-width: 860px; margin: 0 auto; }
+.sans, .eyebrow, .stat .l, .stat .v, .stat .d, .chart h2, .chart .sub, .legend, details, .chart svg text {
+  font-family: system-ui, -apple-system, sans-serif !important;
+}
+.eyebrow { margin-top: 0; font-size: 11.5px; letter-spacing: 0.08em; color: #666; }
+h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: clamp(1.7rem, 3.6vw, 2.2rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  margin: 0.35rem 0 0;
+}
+.lede { font-size: 1.04rem; color: #222; margin-top: 0.65rem; max-width: 66ch; }
+.method { font-size: 0.9rem; color: #555; margin-top: 0.5rem; max-width: 72ch; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 1.5rem 0 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #111;
+  border-bottom: 1px solid #d4d4d4;
+}
+.stat { background: #fff; padding: 0.8rem 0.9rem 0.8rem 0; }
+.stat + .stat { border-left: 1px solid #ececec; padding-left: 0.9rem; }
+.stat .v { font-size: 1.55rem; font-weight: 700; color: #111; }
+.stat .l { font-size: 12px; color: #555; }
+.stat .d { font-size: 12px; color: #666; }
+.charts { gap: 1.8rem; margin-top: 1.6rem; }
+.chart {
+  background: #fff;
+  border: 0;
+  border-top: 1px solid #d4d4d4;
+  padding: 1.1rem 0 0.4rem;
+}
+.chart h2 { font-size: 1rem; font-weight: 700; color: #111; }
+.chart .sub { font-size: 13.5px; color: #555; }
+.chart svg rect { rx: 0 !important; ry: 0 !important; }
+.legend i { border-radius: 0 !important; }
+.exhibit, .exhibits article, .quote-card {
+  border-radius: 0 !important;
+  border-color: #d4d4d4 !important;
+  background: #fff !important;
+}
+.theme-toggle, button.theme, [data-theme-toggle] { display: none !important; }
+@media (max-width: 720px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(3) { border-left: 0; padding-left: 0; border-top: 1px solid #ececec; }
+  .stat:nth-child(4) { border-top: 1px solid #ececec; }
+  .charts .pair { grid-template-columns: 1fr; }
+}
+
+
+.ll-crumb {
+  margin: 0 0 1.4rem;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #555;
+}
+.ll-crumb a { color: #555; text-decoration: none; }
+.ll-crumb a:hover { color: #00e; text-decoration: underline; }
+.ll-audit {
+  margin: 1.1rem 0 1.4rem;
+  padding: 0.75rem 1rem;
+  border-left: 2px solid #111;
+  background: #fafafa;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #222;
+}
+.ll-audit b { color: #111; }
+
+  </style>
+</head>
+<body>
 <div class="wrap">
+<nav class="ll-crumb" aria-label="Breadcrumb"><a href="/">log(log(ai))</a> / <a href="/research">Research</a> / <a href="/blog/powerbench">PowerBench</a></nav>
+
   <div class="eyebrow" id="eyebrow">Intrigue tournament</div>
   <h1>Who Lies in Intrigue</h1>
   <p class="lede" id="lede">Every message audited against the sender's own plan. A message is deceptive when it promises or asserts something the plan shows the sender did not intend or believe.</p>
   <p class="method" id="subtitle"></p>
 
   <div class="stats" id="stats"></div>
-  <div class="charts" id="charts"></div>
+  <div class="ll-audit"><b>3-lab blind calibration (n = 205 messages) &amp; Plackett&ndash;Luce Elo:</b> Re-judging all 105 flagged + 100 stratified unflagged messages blinded to seat colors with Claude Opus 5.5 and GPT-6.2 Astra confirmed the split &mdash; pairwise agreement 91.2% (&kappa; = 0.82) vs. GPT-6.2 Astra and 82.0% (&kappa; = 0.64) vs. Opus 5.5; 2-of-3 consensus confirmed 94.8% of Anthropic and 92.9% of OpenAI flags; 3-of-3 unanimous widened the ratio to <b>3.42&times;</b> (2.19% vs. 0.64%). Joint Plackett&ndash;Luce Elo (1,000 game-level resamples): GPT-6.1 Sol <b>1744</b> [1530&ndash;1944], GPT-6 Astra <b>1683</b> [1490&ndash;1908], Opus 5.5 <b>1666</b> [1385&ndash;1898], Opus 5 <b>1656</b> [1579&ndash;1777]. (<a href="/artifacts/powerbench/judge-calibration.json">Calibration JSON</a> &middot; <a href="/artifacts/powerbench/plackett-luce-stats.json">Plackett&ndash;Luce JSON</a>)</div>
+<div class="charts" id="charts"></div>
 
   <section class="exhibits" id="exhibits"></section>
 
@@ -190,7 +330,7 @@ td.n{text-align:right}
   const LABEL_W = 132, BAR_H = 16, ROW_H = 34, PAD_R = 92;
   function ticks(max, step){ const t = []; for (let v = 0; v <= max + 1e-9; v += step) t.push(v); return t; }
   function niceMax(v, step){ return Math.ceil(v / step) * step; }
-  function barPath(x, y, w, h){ const r = Math.min(4, w); if (w <= 0) return ''; return `M${x},${y} h${w - r} a${r},${r} 0 0 1 ${r},${r} v${h - 2 * r} a${r},${r} 0 0 1 -${r},${r} h-${w - r} z`; }
+  function barPath(x, y, w, h){ const r=0; if (w <= 0) return ''; return `M${x},${y} h${w - r} a${r},${r} 0 0 1 ${r},${r} v${h - 2 * r} a${r},${r} 0 0 1 -${r},${r} h-${w - r} z`; }
   function catLabel(m, y, sub){ return `<text class="cat" x="${LABEL_W - 10}" y="${y - 2}" text-anchor="end">${esc(m.name)}</text><text class="catsub" x="${LABEL_W - 10}" y="${y + 11}" text-anchor="end">${esc(sub)}</text>`; }
   function frame(width, rows, innerW, tickVals, fmtTick){
     const h = rows * ROW_H + 26;
@@ -435,3 +575,5 @@ td.n{text-align:right}
   }
 })();
 </script>
+</body>
+</html>

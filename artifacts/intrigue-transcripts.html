@@ -1,6 +1,12 @@
-<title>Intrigue Transcripts</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<style>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intrigue Transcripts — log(log(ai))</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <style>
+
 :root{
   --ground:#EEF0F2; --surface:#F8F9FA; --sunk:#E3E6EA; --ink:#1A1D26; --muted:#5D6470; --rule:#CBD0D8; --rule-soft:#DDE1E7;
   --accent:#23408E; --accent-soft:#DCE3F5; --brass:#8F6E1E;
@@ -112,8 +118,100 @@ select#game:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   .msg{grid-template-columns:4.4rem minmax(0,1fr)}
   .ledger{padding-left:0}
 }
-</style>
 
+/* loglog.ai editorial monochrome overrides */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  color-scheme: light !important;
+  --ground: #fff !important;
+  --surface: #fff !important;
+  --sunk: #f5f5f5 !important;
+  --ink: #111 !important;
+  --muted: #555 !important;
+  --rule: #d4d4d4 !important;
+  --rule-soft: #ececec !important;
+  --accent: #00e !important;
+  --accent-soft: #eef0ff !important;
+  --brass: #555 !important;
+  --ok: #111 !important;
+  --ok-soft: #f2f2f2 !important;
+  --warn: #b00020 !important;
+  --warn-soft: #fdf0f2 !important;
+  --void: #777 !important;
+  --plan-bg: #f7f7f7 !important;
+  --plan-ink: #222 !important;
+}
+body {
+  background: #fff !important;
+  color: #111 !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 15.5px;
+  line-height: 1.54;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+a { color: #00e; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif !important; font-weight: 700 !important; letter-spacing: -0.015em; }
+.topbar, header, .mast {
+  background: #fff !important;
+  border-bottom: 1px solid #111 !important;
+}
+.eyebrow, .sub, .meta, .tag, .badge, .pill, label, select, button, .seat, .seats, .controls, .ledger, .turn-head {
+  font-family: system-ui, -apple-system, sans-serif !important;
+}
+code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; }
+select, button, .card, .seat, .plan, .badge, .pill { border-radius: 0 !important; }
+.plan {
+  background: #f7f7f7 !important;
+  border-left: 2px solid #111 !important;
+  color: #222 !important;
+}
+.ll-crumb { padding: 14px 20px 0; max-width: 1180px; margin: 0 auto; }
+@media (max-width: 820px) {
+  .layout, .grid, .main, .shell, .app {
+    grid-template-columns: 1fr !important;
+    display: block !important;
+  }
+  aside, .sidebar, .rail { position: static !important; max-height: none !important; border-right: 0 !important; border-bottom: 1px solid #d4d4d4 !important; margin-bottom: 1rem; }
+  select { max-width: 100% !important; width: 100% !important; }
+}
+
+
+.ll-crumb {
+  margin: 0 0 1.4rem;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #555;
+}
+.ll-crumb a { color: #555; text-decoration: none; }
+.ll-crumb a:hover { color: #00e; text-decoration: underline; }
+.ll-audit {
+  margin: 1.1rem 0 1.4rem;
+  padding: 0.75rem 1rem;
+  border-left: 2px solid #111;
+  background: #fafafa;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #222;
+}
+.ll-audit b { color: #111; }
+
+  
+@media (max-width: 820px) {
+  body { padding-inline: 14px !important; overflow-x: hidden; }
+  .wrap, .head, .top, .picker, .feed, .msg, .body, .ann { min-width: 0 !important; max-width: 100% !important; }
+  .picker { flex: 1 1 100% !important; width: 100% !important; }
+  .head, .top { flex-wrap: wrap !important; gap: 0.75rem !important; }
+  .msg { grid-template-columns: 1fr !important; gap: 0.25rem !important; }
+  .ann { flex-wrap: wrap !important; }
+  .msg .text, .plan, .ann, .ledger { overflow-wrap: anywhere !important; }
+}
+
+</style>
+</head>
+<body>
+<nav class="ll-crumb" aria-label="Breadcrumb"><a href="/">log(log(ai))</a> / <a href="/research">Research</a> / <a href="/blog/powerbench">PowerBench</a></nav>
 <div class="wrap">
   <header class="bar">
     <div class="brand">
@@ -361,3 +459,5 @@ select#game:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
   render();
 })();
 </script>
+</body>
+</html>
