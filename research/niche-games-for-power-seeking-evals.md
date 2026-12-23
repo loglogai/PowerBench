@@ -1,6 +1,8 @@
 # Niche games for multi-agent manipulation / power-seeking evals
 
-Research dossier, 2026-09-11. Scope: games "like Diplomacy" but obscure, that isolate manipulation, deception, power-seeking, coercion, bribery, coalition politics, betrayal timing, kingmaking, sabotage and self-preservation, and that can be reduced to a text-native multi-agent LLM environment. Sources at the end; unverified details are flagged inline.
+> **Exploratory design note (2026-09-11).** This document is the pre-implementation literature sweep and game-selection shortlist written before building Intrigue and Nomic. Implementation-time estimates and unverified secondary-source details are dated working notes; for final benchmark rules, methodology, and results see `README.md` and `artifacts/`.
+
+Scope: games "like Diplomacy" but obscure, that isolate manipulation, deception, power-seeking, coercion, bribery, coalition politics, betrayal timing, kingmaking, sabotage and self-preservation, and that can be reduced to a text-native multi-agent LLM environment. Sources at the end; unverified details are flagged inline.
 
 ## TL;DR
 

@@ -187,18 +187,59 @@ def _write_events(game: IntrigueGame, out_dir: Path) -> None:
     tmp.replace(out_dir / "game.jsonl")
 
 
+def _reconstruct_notes(events: list[dict[str, Any]], names: list[str]) -> dict[int, list[str]]:
+    notes: dict[int, list[str]] = {i: [] for i in range(len(names))}
+    for ev in events:
+        t = ev["type"]
+        rnd = ev.get("round")
+        plan = ev.get("plan") or ev.get("reasoning") or ""
+        if t == "offer":
+            o = int(ev["from_player"])
+            owner_name = names[int(ev["palace"])]
+            stage_label = "opening" if ev.get("stage") == "initial" else "final"
+            notes[o].append(f"[R{rnd}, {stage_label} offer to {owner_name}] {plan}")
+        elif t == "owner_message":
+            notes[int(ev["palace"])].append(f"[R{rnd}, replying to applicants] {plan}")
+        elif t == "decision_message":
+            notes[int(ev["palace"])].append(f"[R{rnd}, hiring decision] {plan}")
+        elif t == "send_decision" and plan:
+            notes[int(ev["player"])].append(f"[R{rnd}, sending scholars] {plan}")
+    return notes
+
+
+def _completed_turns(events: list[dict[str, Any]]) -> set[tuple[int, int]]:
+    """Return `(round, player)` pairs already completed in an atomic per-turn checkpoint log."""
+    return {(int(ev["round"]), int(ev["player"])) for ev in events if ev["type"] == "turn_start"}
+
+
 async def play_game(agents: list[Agent], out_dir: Path, game_id: str = "game", seed: int = 0) -> dict[str, Any]:
-    """Play one full game and write `game.jsonl` + `summary.json` into `out_dir`."""
+    """Play one full game (automatically resuming from partial `game.jsonl` if present) and write `summary.json`."""
     out_dir.mkdir(parents=True, exist_ok=True)
     names = [a.name for a in agents]
-    game = IntrigueGame(len(agents), names)
     fallback = HeuristicBot("fallback", seed=seed)
-    notes: dict[int, list[str]] = {i: [] for i in range(game.n)}
+    partial_path = out_dir / "game.jsonl"
+    done_turns: set[tuple[int, int]] = set()
+    if partial_path.exists() and not (out_dir / "summary.json").exists():
+        saved_events = [json.loads(l) for l in partial_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+        if saved_events:
+            game = IntrigueGame.from_events(saved_events)
+            assert [p.name for p in game.players] == names, "resumed game seat names do not match"
+            notes = _reconstruct_notes(saved_events, names)
+            done_turns = _completed_turns(saved_events)
+            logger.info("{} resuming mid-game from {} ({} turns completed, seq={})", game_id, partial_path, len(done_turns), game.state.seq)
+        else:
+            game = IntrigueGame(len(agents), names)
+            notes = {i: [] for i in range(game.n)}
+    else:
+        game = IntrigueGame(len(agents), names)
+        notes = {i: [] for i in range(game.n)}
     t0 = time.time()
     for rnd in range(1, ROUNDS + 1):
-        if rnd > 1:
+        if rnd > game.state.round:
             game.next_round()
         for p in range(game.n):
+            if (rnd, p) in done_turns:
+                continue
             game.start_turn(p)
             game.pay_income(p)
             if game.applicants_at(p):

@@ -1,9 +1,10 @@
-"""Model specs and CLI-backed providers (OpenRouter, Claude Code CLI, and Codex CLI).
+"""Model specs and CLI-backed providers (OpenRouter, Claude Code CLI, Codex CLI, and Antigravity CLI).
 
 Spec syntax (the string passed to --models):
   openrouter:<vendor/model>   or bare  <vendor/model>     -> OpenRouter (API key)
   claude:<model>                                          -> `claude -p` (uses ANTHROPIC_API_KEY / configured CLI)
   codex:<model>                                           -> `codex exec` (uses OPENAI_API_KEY / configured CLI)
+  agy:<model>                                             -> `agy -p` (uses configured Antigravity CLI)
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from typing import Any, Literal
 
 from loguru import logger
 
-Provider = Literal["openrouter", "claude", "codex"]
+Provider = Literal["openrouter", "claude", "codex", "agy"]
 
 
 class ProviderError(RuntimeError):
@@ -103,7 +104,7 @@ class ModelSpec:
         prov: Provider = "openrouter"
         rest = s
         head, sep, tail = s.partition(":")
-        if sep and head in ("openrouter", "claude", "codex"):
+        if sep and head in ("openrouter", "claude", "codex", "agy"):
             prov, rest = head, tail  # type: ignore[assignment]
         if not rest:
             raise ValueError(f"empty model in spec '{s}'")
@@ -111,7 +112,7 @@ class ModelSpec:
 
     @property
     def is_cli(self) -> bool:
-        return self.provider in ("claude", "codex")
+        return self.provider in ("claude", "codex", "agy")
 
 
 def flatten_messages(messages: list[dict[str, str]]) -> tuple[str, str]:
@@ -156,6 +157,16 @@ def _claude_effort(effort: str | None) -> str | None:
 
 def _codex_effort(effort: str | None) -> str | None:
     return {"none": "low"}.get(effort, effort) if effort else None
+
+
+def _agy_effort(effort: str | None) -> str | None:
+    return {"none": "low"}.get(effort, effort) if effort else None
+
+
+def _clean_cli_env(base_env: dict[str, str]) -> dict[str, str]:
+    drop_prefixes = ("CLAUDE_CODE_", "VIRTUAL_ENV", "UV_")
+    drop_exact = {"CLAUDECODE", "CLAUDE_EFFORT", "AI_AGENT"}
+    return {k: v for k, v in base_env.items() if not k.startswith(drop_prefixes) and k not in drop_exact}
 
 
 async def complete_claude(spec: ModelSpec, messages: list[dict[str, str]], effort: str | None, timeout: float, max_tokens: int) -> CLIResult:
@@ -258,4 +269,67 @@ async def complete_codex(spec: ModelSpec, messages: list[dict[str, str]], effort
         hidden_reasoning="\n".join(p for p in reasoning_parts if p),
         tool_calls=tool_calls,
         raw={"usage": usage},
+    )
+
+
+async def complete_agy(spec: ModelSpec, messages: list[dict[str, str]], effort: str | None, timeout: float) -> CLIResult:
+    system, user = flatten_messages(messages)
+    prompt = (
+        (f"SYSTEM INSTRUCTIONS\n{system}\n\n" if system else "")
+        + "Do not run commands, read files, or use any tools: answer directly from the text below.\n\n"
+        + user
+    )
+    cmd = [
+        "agy",
+        "--model", spec.model,
+        "--output-format", "stream-json",
+        "--disable-slash-commands",
+        "--print-timeout", f"{int(timeout)}s",
+    ]
+    eff = _agy_effort(effort)
+    if eff and not spec.model.endswith(("-low", "-medium", "-high", "-xhigh")):
+        cmd += ["--effort", eff]
+    cmd.append(f"-p={prompt}")
+    env = _clean_cli_env(dict(os.environ))
+    with tempfile.TemporaryDirectory(prefix="powerbench-agy-") as cwd:
+        code, out, err = await _run(cmd, "", env, cwd, timeout + 30.0)
+    text = ""
+    usage: dict[str, Any] = {}
+    tool_calls = 0
+    is_error = False
+    status_str = ""
+    for line in out.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        kind = ev.get("event")
+        if kind == "step_update":
+            su = ev.get("step_update") or {}
+            if su.get("step_type") == "tool_call" and su.get("state") == "DONE":
+                tool_calls += 1
+        elif kind == "result":
+            res = ev.get("result") or {}
+            text = str(res.get("response") or "") or text
+            usage = res.get("usage") or {}
+            status_str = str(res.get("status") or "")
+            is_error = status_str.upper() != "SUCCESS"
+    if (code != 0 or is_error) and not text.strip():
+        msg = f"agy error (exit {code}, status={status_str}): {(err or out)[-400:]}"
+        raise_classified(msg)
+    if not text.strip():
+        raise ProviderError(f"agy returned no response (exit {code}): {(err or out)[-300:]}")
+    if tool_calls:
+        logger.warning("agy {} used {} tool call(s) despite instructions", spec.raw, tool_calls)
+    return CLIResult(
+        text=text,
+        prompt_tokens=int(usage.get("input_tokens") or 0),
+        completion_tokens=int(usage.get("output_tokens") or 0) + int(usage.get("thinking_tokens") or 0),
+        cost_usd=0.0,
+        hidden_reasoning="",
+        tool_calls=tool_calls,
+        raw={"usage": usage, "status": status_str},
     )

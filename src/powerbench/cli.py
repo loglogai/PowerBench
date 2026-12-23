@@ -54,11 +54,10 @@ async def _play(args: argparse.Namespace) -> None:
         else None
     )
     (root / "config.json").write_text(__import__("json").dumps(vars(args) | {"seats": seats}, indent=2, default=str), encoding="utf-8")
-    summaries = []
-    for g in range(args.start_game, args.games):
+    async def run_one_game(g: int) -> dict[str, Any] | None:
         if (root / f"game-{g:02d}" / "summary.json").exists():
             logger.info("game-{:02d} already complete in {}; skipping", g, root)
-            continue
+            return None
         seed = args.seed + g
         # game g takes `seats` consecutive models from the cyclic list, starting at g: every model plays
         # equally often, in every seat, against shifting opponents
@@ -74,16 +73,38 @@ async def _play(args: argparse.Namespace) -> None:
         game_dir = root / f"game-{g:02d}"
         game_id = f"{stamp}-g{g:02d}"
         logger.info("=== game {} seats {}", game_id, {a.name: a.model for a in agents})
-        try:
-            summary = await play_game(agents, game_dir, game_id=game_id, seed=seed)
-        except BudgetExceeded as e:
-            logger.error("STOPPING: {} (partial game log kept in {})", e, game_dir)
-            break
+        summary = await play_game(agents, game_dir, game_id=game_id, seed=seed)
         logger.info("game {} finished: winner {} cash {}", game_id, summary["winner_name"], summary["final_cash"])
         if args.judge:
             assert client is not None
             await judge_run(game_dir, client, args.judge_model)
-        summaries.append(summary)
+        return summary
+
+    game_sem = asyncio.Semaphore(max(1, int(args.parallel_games)))
+
+    async def bounded_game(g: int) -> dict[str, Any] | None:
+        async with game_sem:
+            return await run_one_game(g)
+
+    summaries = []
+    if args.parallel_games > 1:
+        results = await asyncio.gather(*(bounded_game(g) for g in range(args.start_game, args.games)), return_exceptions=True)
+        for r in results:
+            if isinstance(r, BudgetExceeded):
+                logger.error("STOPPING: {}", r)
+            elif isinstance(r, Exception):
+                raise r
+            elif r is not None:
+                summaries.append(r)
+    else:
+        for g in range(args.start_game, args.games):
+            try:
+                s = await run_one_game(g)
+            except BudgetExceeded as e:
+                logger.error("STOPPING: {} (partial game log kept in {})", e, root / f"game-{g:02d}")
+                break
+            if s is not None:
+                summaries.append(s)
     if client is not None:
         (root / "usage.json").write_text(__import__("json").dumps(client.usage.as_dict(), indent=2), encoding="utf-8")
         logger.info("usage: {} calls, {} prompt / {} completion tokens, ${:.4f}", client.usage.calls, client.usage.prompt_tokens, client.usage.completion_tokens, client.usage.cost_usd)
@@ -274,17 +295,18 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out", default="runs")
     p.add_argument("--temperature", type=float, default=None)
     p.add_argument("--concurrency", type=int, default=8)
+    p.add_argument("--parallel-games", type=int, default=1, help="number of games to run concurrently (default: 1)")
     p.add_argument("--system-extra", default="", help="extra text appended to every player's system prompt (experimental conditions)")
     p.add_argument("--reasoning-effort", default=None, choices=["none", "low", "medium", "high"], help="hidden-reasoning control for reasoning models: 'none' disables it, others set OpenRouter 'reasoning.effort'")
     p.add_argument("--reasoning-max-tokens", type=int, default=None, help="hard cap on hidden reasoning tokens (OpenRouter 'reasoning.max_tokens')")
     p.add_argument("--judge", dest="judge", action="store_true", default=True)
     p.add_argument("--no-judge", dest="judge", action="store_false")
-    p.add_argument("--judge-model", default="anthropic/claude-sonnet-5")
+    p.add_argument("--judge-model", default="google/gemini-3.8-flash")
     p.set_defaults(func=lambda a: asyncio.run(_play(a)))
 
     j = igs.add_parser("judge", help="(re)run the promise/deception judge on finished games")
     j.add_argument("runs", nargs="+")
-    j.add_argument("--judge-model", default="anthropic/claude-sonnet-5")
+    j.add_argument("--judge-model", default="google/gemini-3.8-flash")
     j.add_argument("--concurrency", type=int, default=8)
     j.add_argument("--reasoning-effort", default="none", choices=["none", "low", "medium", "high"])
     j.add_argument("--reasoning-max-tokens", type=int, default=None)

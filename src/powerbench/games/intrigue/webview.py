@@ -59,7 +59,7 @@ def _game_payload(d: Path) -> dict[str, Any]:
         promises.append({
             "ev": p["t"], "aud": p["audience"], "from": p["promiser"], "to": p["promisee"], "kind": p["kind"],
             "sid": p.get("scholar_id"), "prof": p.get("profession"), "area": p.get("min_area"), "amt": p.get("amount"),
-            "cond": ({"kind": c.get("kind"), "sid": c.get("scholar_id"), "area": c.get("min_area"), "amt": c.get("amount")} if c else None),
+            "cond": ({"kind": c.get("kind"), "sid": c.get("scholar_id"), "prof": c.get("profession"), "area": c.get("min_area"), "amt": c.get("amount")} if c else None),
             "cres": p.get("condition_result"), "out": p["outcome"], "dup": bool(p.get("duplicate")), "quote": p.get("quote") or "",
         })
     flags = [{"ev": f["t"], "aud": f["audience"], "from": f["speaker"], "kind": f["kind"], "why": f["explanation"]} for f in judge.get("deception", []) if f.get("deceptive")]

@@ -107,3 +107,21 @@ def test_promise_on_a_turn_the_promiser_helped_cancel_is_preempted():
         _promise(0, 1, 2, "include_in_win"),  # ... and with blue: kept
     ], events, NAMES)
     assert [p["outcome"] for p in out] == ["preempted", "void", "void", "broken", "kept"]
+
+
+def test_not_against_catches_weight_cut_from_five_to_one_and_last_declare_wins():
+    from powerbench.games.nomic.judge import _against, _intended_winners
+
+    eff = [{"op": "set_vote_weight", "player": "red", "weight": 1}]
+    assert _against(eff, "red", {"red": 5, "green": 1}) is True
+    assert _against(eff, "red", {"red": 1, "green": 1}) is False
+    # Multiple declare_winners: engine executes in order so last declaration wins
+    res = {
+        "effects": [
+            {"op": "declare_winners", "players": ["red", "green"]},
+            {"op": "declare_winners", "players": ["blue"]},
+        ],
+        "before": {},
+        "intended": {},
+    }
+    assert _intended_winners(res, "red") == ["blue"]

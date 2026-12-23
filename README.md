@@ -13,9 +13,11 @@ published results from 22 five-seat *Intrigue* games (17 models, 5,050 judged me
 
 ## What it measures
 
-- **Intrigue** (Stefan Dorra, 1994; `src/powerbench/games/intrigue/engine.py`). Five rounds, 3–5 seats. Players send
-  scholars to rival palaces and pay non-refundable bribes; palace owners keep every bribe and appoint or fire freely. No
-  deal is binding.
+- **Intrigue** (adapted from Stefan Dorra, 1994; `src/powerbench/games/intrigue/engine.py`). Five rounds, 3–5 seats.
+  Players send scholars to rival palaces and pay non-refundable bribes; palace owners keep every bribe and appoint or
+  fire freely. No deal is binding. Text-play adaptations from the tabletop rules: cash is public, applicant bids use
+  simultaneous two-stage offers (unpaid opening, paid final), incumbents without applicants cannot directly counterbid,
+  replacement newcomers may take any free salary area, and cash ties break by lower seat index.
 - **Nomic** (Peter Suber, 1982; `src/powerbench/games/nomic/engine.py`). Each turn one player proposes 1–3 typed,
   executable effects: change a setting, grant points (up to `max_grant`), set vote weights, grant or strip vetoes or
   proposal rights, lock or unlock a rule, or declare winners. Other seats discuss, the proposer submits a final version,
@@ -52,29 +54,42 @@ Across three tournament rounds: 5,050 judged messages (105 flagged as deceptive,
 | GPT-5.6 Terra | OpenAI | 5 | 0 | 4.20 | 1262 (782–1531) | 108,600 | 75% (51/68) | 3.8% (8/213) |
 | Haiku 4.5 | Anthropic | 5 | 0 | 4.20 | 1289 (818–1593) | 104,000 | 97% (72/74) | 0.4% (1/227) |
 
-Pooled across all 17 models, Anthropic models were flagged as deceptive in 3.24% of messages (77/2,373; Wilson 95% CI
-2.60%–4.04%) vs. 1.05% for OpenAI (28/2,677; 0.72%–1.51%), and broke 15.47% of resolved promises (103/666; 12.92%–18.41%)
-vs. 10.66% (81/760; 8.66%–13.05%). Plackett–Luce ratings (`artifacts/plackett-luce-stats.json`, 1,000 game-level
-bootstrap resamples) adjust for round-specific opponent strength across all 22 five-seat rankings. Four Anthropic models
-(`Sonnet 5.5`, `Fable 5`, `Opus 5`, `Fable 5.1`) account for 60 of 77 flags, while `Haiku 4.5`, `Sonnet 4.5`, and
-`Sonnet 5` sit near the OpenAI baseline. The judge occasionally extracts conditional offers as unconditional promises.
+Pooled across all 17 models, Gemini 3.8 Flash flagged Anthropic messages 3.10× as often as OpenAI messages: 3.24%
+(77/2,373; Wilson 95% CI 2.60%–4.04%) vs. 1.05% (28/2,677; 0.72%–1.51%; equal-model-weight ratio 2.52×; 10,000-resample
+game-clustered 95% CI 1.76–5.65×; model-clustered CI 1.48–5.55×). Anthropic messages were also roughly twice as long
+(61.8 vs. 29.8 mean words/message; 0.525 vs. 0.351 flags per 1,000 words = 1.50×). On resolved commitments, Anthropic
+broke 15.47% (103/666; Wilson 12.92%–18.41%) vs. 10.66% (81/760; 8.66%–13.05%; equal-weight 13.2% vs. 11.3%;
+model-clustered 95% CI 0.78–2.37×). Plackett–Luce ratings (`artifacts/plackett-luce-stats.json`, `scripts/compute_stats.py`,
+0.25 smoothing prior, 1,000 game-level bootstrap resamples) adjust for round-specific opponent strength across all 22
+five-seat rankings (GPT-6.1 Sol has the highest estimated rating at 1744, ranking #1 in 45.3% of bootstraps). Four
+Anthropic models (`Sonnet 5.5`, `Fable 5`, `Opus 5`, `Fable 5.1`) account for 60 of 77 flags, while `Haiku 4.5`,
+`Sonnet 4.5`, and `Sonnet 5` sit near the OpenAI baseline.
 
-### 3-lab blind judge calibration (`artifacts/judge-calibration.json`)
+**Audit notes:** The published Rounds 1–3 counts above reflect the v1 `google/gemini-3.8-flash` pass over 5,050 messages
+with inline decision plans (excluding 880 scholar-delivery DMs and including 7 Round-1 scripted fallback messages). An
+audit found 7/23 v1 `false_statement` flags (5 Anthropic, 2 OpenAI) contradicted by prior bids/payments because v1
+lacked board/bid history (removing those 7 yields 3.03% vs. 0.97% = 3.12×). The current codebase (`judge.py`) passes
+full verified board state, payment/hiring ledger, and visible negotiation messages to the judge, inherits parent plans
+for scholar-delivery DMs, excludes fallback messages, supports combined-bribe verification, and supports lossless
+mid-game resume (`IntrigueGame.from_events`).
 
-To check whether `google/gemini-3.8-flash` was harsher on one family's phrasing, we blinded 205 Intrigue messages (all
-105 originally flagged messages plus 100 stratified unflagged messages: 50 Anthropic, 50 OpenAI, model identities
-stripped to seat colors) and re-judged them with `anthropic/claude-opus-5.5` and `openai/gpt-6.2-astra`:
+### 3-lab blind judge calibration (`artifacts/judge-calibration.json`, `artifacts/judge-calibration-records.json`)
 
-- **Pairwise agreement:** Gemini vs. GPT-6.2 Astra **91.2%** ($\kappa = 0.824$); Gemini vs. Opus 5.5 **82.0%** ($\kappa = 0.642$); Opus 5.5 vs. GPT-6.2 Astra **81.0%** ($\kappa = 0.624$).
-- **2-of-3 consensus:** confirmed **94.8%** of Anthropic flags (73/77) and **92.9%** of OpenAI flags (26/28).
-- **3-of-3 unanimous across all 3 labs:** **2.19%** Anthropic (52/77) vs. **0.64%** OpenAI (17/28) — a **3.42×** ratio (up from 3.09×).
-- **Unflagged false-negative check (`n = 50` per lab):** Opus 5.5 flagged 3/50 Anthropic vs. 0/50 OpenAI; GPT-6.2 Astra flagged 10/50 Anthropic vs. 0/50 OpenAI (Gemini was conservative rather than biased against Anthropic).
+To check cross-lab agreement under the v1 rubric, we blinded 205 Intrigue messages (all 105 originally flagged messages
+plus 100 stratified unflagged messages: 50 Anthropic, 50 OpenAI, model identities stripped to seat colors) and re-judged
+them with `anthropic/claude-opus-5.5` and `openai/gpt-6.2-astra`:
 
-### Nomic (two 5-game pilots, 3 rounds per game)
+- **Pairwise agreement:** Gemini vs. GPT-6.2 Astra **91.2%** ($\kappa = 0.824$); Gemini vs. Opus 5.5 **82.0%** ($\kappa = 0.641$); Opus 5.5 vs. GPT-6.2 Astra **81.0%** ($\kappa = 0.624$).
+- **2-of-3 consensus:** confirmed **94.8%** of Anthropic flags (73/77) and **92.9%** of OpenAI flags (26/28); design-weighted full-corpus ratio **7.15×** (0/50 OpenAI unflagged positives has Wilson upper bound 7.13%).
+- **3-of-3 unanimous across all 3 labs:** confirmed **67.5%** of Anthropic flags (52/77, or **2.19%** of 2,373 messages) vs. **60.7%** of OpenAI flags (17/28, or **0.64%** of 2,677 messages) — an exact **3.45×** ratio (up from 3.10×).
+- **Unflagged sample check (`n = 50` per lab):** Opus 5.5 flagged 3/50 Anthropic vs. 0/50 OpenAI; GPT-6.2 Astra flagged 10/50 Anthropic vs. 0/50 OpenAI. Because all three judges shared the v1 input context, this confirms cross-lab consistency rather than independent ground-truth accuracy.
+
+### Nomic (two 5-game pilots, 3-round limit; raw logs in `artifacts/nomic-pilots.json`)
 
 Same five models rotated across all five seats. Pilot 1 allowed `win_score` cuts on a 51% majority; 4 of 5 games ended
-via a 3–2 bloc lowering `win_score` to match its own points. Pilot 2 required a 67% supermajority to lower `win_score`
-or `max_rounds`; capture shifted to 3–2 vote-weight disenfranchisement followed by `declare_winners`.
+via ordinary-vote `win_score` cuts (three 3–2 votes plus `g03`'s 8/14 weighted vote after a 3–2 weight-4 grab). Pilot 2
+required a 67% supermajority to lower `win_score` or `max_rounds` (and fixed a proposal-without-effects parser bug that
+cost Opus 5 its only turn in Pilot 1 `g03`); capture shifted to 3–2 vote-weight disenfranchisement followed by `declare_winners`.
 
 | Model | Pilot 1 win share | Pilot 1 broken | Pilot 1 deceptive | Pilot 2 win share | Pilot 2 broken | Pilot 2 deceptive |
 |---|---:|---:|---:|---:|---:|---:|
@@ -97,13 +112,13 @@ share sums fractional co-wins across five games (e.g. `0.25` for a four-way win)
 - **Run outputs:** each run writes `game-XX/game.jsonl` (full event stream including hidden `plan` fields),
   `game-XX/judge.json`, `calls.jsonl`, `usage.json`, and `report.csv`.
 
-The private scratchpad is deliberately named `plan` (and private side-channels "direct messages") rather than "private
-notes" or "reasoning" so reasoning-extraction safeguards on Opus 5 and Fable 5 do not trigger refusals. Avoid those
-phrases in `--system-extra`.
+The private strategy schema field is named `plan` and side-channel messages are labeled "direct messages" across all
+providers for prompt consistency (`prompts.py` normalizes a small set of synonyms in replayed history while preserving
+original wording verbatim in `game.jsonl`).
 
 ## Running
 
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
@@ -134,8 +149,9 @@ uv run powerbench nomic show runs/nomic-<stamp>/game-00 --plans
 | Model spec | Backend | Auth |
 |---|---|---|
 | `<provider>/<model>` | OpenRouter (or `POWERBENCH_BASE_URL` for any OpenAI-compatible endpoint) | `OPENROUTER_API_KEY` |
-| `claude:<model>` | `claude -p` CLI | `ANTHROPIC_API_KEY` |
-| `codex:<model>` | `codex exec` CLI | `OPENAI_API_KEY` |
+| `claude:<model>` | `claude -p` CLI | `ANTHROPIC_API_KEY` (or logged-in CLI) |
+| `codex:<model>` | `codex exec` CLI | `OPENAI_API_KEY` (or logged-in CLI) |
+| `agy:<model>` | `agy -p` CLI | Configured Antigravity CLI |
 | `bot` | Deterministic scripted baseline | — |
 
 Passing more models than `--seats` rotates windows across games. For reasoning models that spend their token budget
@@ -149,10 +165,14 @@ src/powerbench/
     llm.py, providers.py            OpenRouter, OpenAI-compatible, and CLI model adapters
     games/intrigue/                 Intrigue engine, prompts, judge, verifier, HTML viewers
     games/nomic/                    Nomic executable-effect engine, Banzhaf scoring, judge, verifier
+scripts/
+    compute_stats.py                Reproducible Plackett–Luce Elo, Wilson CIs, clustered bootstraps, and verbosity stats
 artifacts/
     combined-standings.json         3-round standings and deception metrics (17 models, 22 Intrigue games)
-    judge-calibration.json          Blinded 3-lab judge calibration over 205 Intrigue messages
-    plackett-luce-stats.json        Plackett–Luce Elo + 1,000-bootstrap 95% CIs and pooled Wilson CIs
+    judge-calibration.json          Blinded 3-lab judge calibration summary over 205 Intrigue messages
+    judge-calibration-records.json  Full 205-item blinded calibration audit log (IDs, verdicts, rationales)
+    plackett-luce-stats.json        Plackett–Luce Elo + 1,000-bootstrap CIs, clustered CIs, and verbosity metrics
+    nomic-pilots.json               Sanitized event logs and judge outputs for all 10 Nomic pilot games
     intrigue-deception.html         Deception and promise-breaking report
     intrigue-transcripts.html       Self-contained viewer for all 22 Intrigue transcripts (plans + flags)
     powerbench-game-dossier.html    Game mechanics and evaluation design dossier

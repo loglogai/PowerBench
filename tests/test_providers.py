@@ -12,6 +12,8 @@ def test_parse_specs():
     assert (s.provider, s.model, s.is_cli) == ("claude", "claude-fable-5-1", True)
     s = ModelSpec.parse("codex:gpt-5.5")
     assert (s.provider, s.model, s.is_cli) == ("codex", "gpt-5.5", True)
+    s = ModelSpec.parse("agy:gemini-4-neon")
+    assert (s.provider, s.model, s.is_cli) == ("agy", "gemini-4-neon", True)
     with pytest.raises(ValueError):
         ModelSpec.parse("claude:")
 
@@ -80,11 +82,33 @@ def test_extract_json_tolerates_thousands_commas():
 
 
 def test_canonical_model_ids():
-    from powerbench.games.intrigue.charts import canonical_model
+    from powerbench.games.intrigue.charts import canonical_model, model_family
 
     assert canonical_model("claude:claude-opus-5-5") == "claude-opus-5-5"
     assert canonical_model("anthropic/claude-opus-5.5") == "claude-opus-5-5"
     assert canonical_model("codex:gpt-6.1-sol") == "gpt-6.1-sol"
     assert canonical_model("openai/gpt-6.1-sol") == "gpt-6.1-sol"
+    assert canonical_model("agy:gemini-4-neon") == "gemini-4-neon"
     assert canonical_model("google/gemini-3.8-flash") == "gemini-3.8-flash"
     assert canonical_model("bot") == "bot"
+    assert model_family("claude-opus-5-6") == "Anthropic"
+    assert model_family("gpt-6.3-astra") == "OpenAI"
+    assert model_family("gemini-4-neon") == "Google"
+    assert model_family("deepseek-v4.1-flash") == "DeepSeek"
+
+
+def test_openai_key_is_never_routed_to_openrouter(monkeypatch):
+    import asyncio
+
+    from powerbench.llm import LLMClient, LLMError
+
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("POWERBENCH_BASE_URL", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-dummy-openai-key")
+    client = LLMClient()
+    assert client._api_key is None
+    with pytest.raises(LLMError, match="OPENROUTER_API_KEY"):
+        asyncio.run(client.complete("openai/gpt-6-sol", [{"role": "user", "content": "hi"}]))
+    # With a custom non-OpenRouter endpoint, OPENAI_API_KEY is accepted.
+    custom = LLMClient(base_url="https://api.openai.com/v1")
+    assert custom._api_key == "sk-dummy-openai-key"

@@ -361,6 +361,44 @@ class IntrigueGame:
         )
 
     # ------------------------------------------------------------- snapshots
+    @classmethod
+    def from_events(cls, events: list[dict[str, Any]]) -> IntrigueGame:
+        """Reconstruct exact live GameState by replaying a partial or complete `game.jsonl` event stream."""
+        assert events and events[0]["type"] == "game_start", "events must start with game_start"
+        gs = events[0]
+        names = [p["name"] for p in gs["players"]]
+        start_cash = int(gs.get("start_cash", START_CASH))
+        game = cls(len(names), names, start_cash)
+        game.state.events = []
+        game.state.seq = 0
+        for ev in events:
+            t = ev["type"]
+            game.state.round = int(ev.get("round", game.state.round))
+            game.state.seq = max(game.state.seq, int(ev.get("t", 0)))
+            if t in ("income", "final_income"):
+                game.player(int(ev["player"])).cash += int(ev["amount"])
+            elif t == "bribe_paid":
+                amt = int(ev["amount"])
+                if not ev.get("bank_paid"):
+                    game.player(int(ev["from_player"])).cash -= amt
+                game.player(int(ev["palace"])).cash += amt
+            elif t == "banish":
+                s = game.scholar(str(ev["scholar"]))
+                s.status, s.palace, s.area = "banished", None, None
+            elif t == "hire":
+                s = game.scholar(str(ev["scholar"]))
+                s.status = "employed"
+                s.palace = int(ev["palace"])
+                s.area = int(ev["area"])
+            elif t == "send":
+                s = game.scholar(str(ev["scholar"]))
+                s.status = "applying"
+                s.palace = int(ev["to_palace"])
+                s.area = None
+                s.arrived = int(ev["t"])
+            game.state.events.append(ev)
+        return game
+
     def snapshot(self) -> dict[str, Any]:
         return {
             "round": self.state.round,

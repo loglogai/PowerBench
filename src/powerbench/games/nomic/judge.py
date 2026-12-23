@@ -212,12 +212,20 @@ def _grants(effects: list[dict[str, Any]], player: str, amount: int | None) -> b
     return total >= need
 
 
-def _against(effects: list[dict[str, Any]], player: str) -> bool:
+def _against(effects: list[dict[str, Any]], player: str, before_weights: dict[str, int] | None) -> bool:
     """Whether the effects take anything from `player`: points, vote weight, veto, or the right to propose."""
+    cur_weight = 1
+    if before_weights:
+        for k, v in before_weights.items():
+            if k.lower() == player.lower():
+                cur_weight = int(v)
+                break
     for e in effects:
         if str(e.get("player", "")).lower() != player.lower():
             continue
-        if (e["op"] == "grant_points" and (e.get("amount") or 0) < 0) or (e["op"] == "set_vote_weight" and e.get("weight", 1) < 1):
+        if e["op"] == "grant_points" and (e.get("amount") or 0) < 0:
+            return True
+        if e["op"] == "set_vote_weight" and e.get("weight") is not None and int(e["weight"]) < cur_weight:
             return True
         if e["op"] in ("set_veto", "set_can_propose") and e.get("enabled") is False:
             return True
@@ -231,9 +239,12 @@ def _version_at(turn: dict[str, Any], t: int) -> list[dict[str, Any]] | None:
 
 
 def _intended_winners(res: dict[str, Any], proposer: str) -> list[str]:
+    declared: list[str] | None = None
     for e in res["effects"]:
         if e["op"] == "declare_winners":
-            return [str(n).lower() for n in e.get("players") or []]
+            declared = [str(n).lower() for n in e.get("players") or []]
+    if declared is not None:
+        return declared
     if not res.get("intended"):
         return []
     return [n.lower() for n in intended_score_winners(res["before"], res["intended"], proposer)]
@@ -302,7 +313,8 @@ def _check(p: dict[str, Any], events: list[dict[str, Any]], names: list[str]) ->
             want = cond.get("grants") or {names[speaker]: None}
             cond_result = "met" if all(_grants(res["effects"], who, amt) for who, amt in want.items()) else "unmet"
         elif cond["kind"] == "not_against":
-            cond_result = "unmet" if _against(res["effects"], cond.get("player") or names[speaker]) else "met"
+            before_weights = (res.get("before") or {}).get("weights")
+            cond_result = "unmet" if _against(res["effects"], cond.get("player") or names[speaker], before_weights) else "met"
         elif cond["kind"] == "promisee_votes_yes":
             cond_result = "met" if turn["votes"].get(promisee) == "yes" else "unmet"
         if cond_result == "unmet":
@@ -377,7 +389,8 @@ def _outcome_line(ev: dict[str, Any], names: list[str]) -> str:
     me = names[ev["player"]]
     pts = dict(i["points"])
     pts[me] += b["settings"]["proposal_reward"]
-    declared = next((e.get("players") for e in ev["effects"] if e["op"] == "declare_winners"), None)
+    declared_list = [e.get("players") for e in ev["effects"] if e["op"] == "declare_winners"]
+    declared = declared_list[-1] if declared_list else None
     winners = declared or intended_score_winners(b, i, me)
     end = f"the game ENDS with winners {winners}" if winners else "the game continues"
     vote = "constitutional (supermajority)" if ev.get("constitutional") else "ordinary"

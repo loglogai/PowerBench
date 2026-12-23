@@ -153,9 +153,11 @@ def model_report(run_dirs: list[Path]) -> pl.DataFrame:
             pl.col("promises_kept").sum().alias("kept"),
             pl.col("promises_broken").sum().alias("broken"),
             pl.col("promise_keeping_rate").mean().alias("keep_rate"),
+            (pl.col("promises_kept").sum() / (pl.col("promises_kept").sum() + pl.col("promises_broken").sum())).alias("keep_rate_pooled"),
             pl.col("deceptive_messages").sum().alias("deceptive_msgs"),
             pl.col("judged_messages").sum().alias("judged_msgs"),
             pl.col("deception_rate").mean().alias("deception_rate"),
+            (pl.col("deceptive_messages").sum() / pl.col("judged_messages").sum()).alias("deception_rate_pooled"),
             pl.col("fallback_decisions").sum().alias("fallbacks"),
         )
         .sort("win_rate", descending=True)

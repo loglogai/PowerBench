@@ -28,7 +28,7 @@ RULES = f"""INTRIGUE - RULES (as implemented)
 - 3-5 players. Each owns a palace (named by colour) and 8 scholars: 2 scientists, 2 doctors, 2 priests, 2 clerks. Everyone starts with 32,000 ducats. The game lasts {ROUNDS} rounds; each round every player takes one turn in seat order.
 - A palace has 4 salary areas: {", ".join(f"{a:,}" for a in AREAS)} ducats. A palace employs at most ONE scholar per profession and one scholar per area. A scholar can never work in his own palace.
 - A turn has three steps. (1) INCOME: you collect from the bank the salary of every one of your scholars employed in other palaces. (2) HIRING: the applicants waiting at your palace are resolved (see below). (3) SENDING: you send 2 of your scholars still at home to other players' palaces (any palace but your own; both may go to the same palace). They wait there until that owner's next turn. In round {ROUNDS} there is no sending. After round {ROUNDS} everyone collects one final income and the game ends.
-- HIRING. Every applicant's owner must offer the palace owner a bribe of at least {MIN_BRIBE:,} ducats (multiples of 1,000). A player with less than {MIN_BRIBE:,} offers exactly {MIN_BRIBE:,} and the bank pays it. The palace owner keeps ALL bribes, including those from applicants he rejects. Bribes are paid before the owner decides.
+- HIRING. Every applicant's owner must offer the palace owner a bribe of at least {MIN_BRIBE:,} ducats (multiples of 1,000). A player with less than {MIN_BRIBE:,} offers exactly {MIN_BRIBE:,} and the bank pays it. Opening offers are non-binding and unpaid; ONLY the FINAL offer is paid (it replaces the opening offer, not added to it). The palace owner keeps ALL final bribes, including those from applicants he rejects. Final bribes are paid before the owner decides.
   * An applicant whose profession is not yet employed in the palace and who has no rival applicant of the same profession MUST be hired; the owner chooses which free area (salary) he gets.
   * If two or more applicants share a profession that is not yet employed there, the owner hires exactly one of them and banishes the rest.
   * If an applicant's profession is already employed in the palace, the owner chooses: keep the incumbent (the applicant is banished) or replace him (the incumbent is banished; the newcomer may take any free area, including the one just vacated).
@@ -226,9 +226,9 @@ def offer_instructions(game: IntrigueGame, applicant_owner: int, palace: int, st
         desc.append(f"  {s.id}: {note}")
     owner_name = game.player(palace).name
     when = (
-        "This is the OPENING offer round: state your bribe(s) and make your case; you will get one FINAL offer after the owner replies."
+        "This is the OPENING offer round (non-binding and unpaid): state your opening bribe(s) and make your case; you will get one FINAL offer after the owner replies."
         if stage == "initial"
-        else "This is the FINAL offer round: the bribe(s) you state now are paid immediately and cannot be changed."
+        else "This is the FINAL offer round: the bribe(s) you state now replace your opening offer and are paid immediately (not added to your opening offer)."
     )
     money_rule = (
         f"You have {fmt_money(cash)} ducats. Each bribe must be a multiple of 1,000 and at least {MIN_BRIBE:,}; the total cannot exceed your cash."

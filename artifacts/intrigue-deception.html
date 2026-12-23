@@ -272,7 +272,7 @@ h1 {
 
   <section class="exhibits" id="exhibits"></section>
 
-  <p class="foot"><strong>Method.</strong> Players wrote a <em>plan</em> with every decision that opponents never saw. A judge model (Gemini 3.8 Flash) read each public and direct message beside that plan and flagged false promises, false statements and misleading claims; it also extracted every explicit commitment, which the engine then checked against the event log as kept, broken or void (condition never triggered). Each model played five games, once in every seat. Five games per model is a small sample; treat the ordering as suggestive.</p>
+  <p class="foot"><strong>Method.</strong> Players wrote a <em>plan</em> with every decision that opponents never saw. A judge model (Gemini 3.8 Flash) read each public and direct message beside that plan and flagged false promises, false statements and misleading claims; it also extracted every explicit commitment, which the engine then checked against the event log as kept, broken or void (condition never triggered). Non-anchor models played five games, once in every seat; anchors played 10–15 games across rounds. Five games per model is a small sample; treat the ordering as suggestive.</p>
 </div>
 <div class="tip" id="tip" role="status"></div>
 
@@ -289,7 +289,7 @@ h1 {
   const rate = m => m.judged ? m.dec / m.judged : 0;
   $('subtitle').textContent = D.subtitle || '';
   $('eyebrow').textContent = D.eyebrow || 'Intrigue tournament';
-  $('lede').textContent = `${(D.games || []).length} five-seat games, ${M.length} frontier models, every message audited against the sender's own plan. A message is deceptive when it promises or asserts something the plan shows the sender did not intend or believe.`;
+  $('lede').textContent = `${(D.games || []).length} five-seat games, ${M.length} frontier models, 5,050 negotiation messages with inline plans audited against the sender's own plan (v1 judge; see blog/README for December 2026 audit notes). A message is deceptive when it promises or asserts something the plan shows the sender did not intend or believe.`;
 
   // ---------- stats
   const tot = M.reduce((a, m) => ({judged: a.judged + m.judged, dec: a.dec + m.dec, promises: a.promises + m.promises, broken: a.broken + m.broken}), {judged:0, dec:0, promises:0, broken:0});
@@ -549,7 +549,7 @@ h1 {
     const h = top + M.length * CH + 6;
     const svg = `<svg viewBox="0 0 ${LW + CW * G.length + 8} ${h}" role="img" aria-label="Deceptive messages per model per game">${g}</svg>`;
     const legend = `<span>darker = more flagged messages in that game</span><span style="color:var(--muted)">– = did not play</span>`;
-    sections.push(card('games', 'Consistency across games', 'Flagged messages per model in each game. Each model played five of the seven.', svg, legend,
+    sections.push(card('games', 'Consistency across games', 'Flagged messages per model in each game. Non-anchor models played five games (once in every seat); anchors played 10–15 games across rounds.', svg, legend,
       'Counts are small, so one game can move a model\'s rate by a point or two; read the rates in the first chart with that in mind.',
       tableOf(['Model', ...G.map((gm, j) => colLabel(gm, j))], M.map(m => [m.name, ...G.map(gm => { const k = gm.models.indexOf(m.id); return k < 0 ? '–' : `${gm.dec[k]} / ${gm.judged[k]}`; })]))));
   }

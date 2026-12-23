@@ -21,7 +21,7 @@ from loguru import logger
 from openai import APIConnectionError, APIStatusError, AsyncOpenAI, RateLimitError
 from pydantic import BaseModel, ValidationError
 
-from .providers import ModelSpec, ProviderError, ProviderFatal, ProviderRateLimited, ProviderRefused, complete_claude, complete_codex
+from .providers import ModelSpec, ProviderError, ProviderFatal, ProviderRateLimited, ProviderRefused, complete_agy, complete_claude, complete_codex
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -123,10 +123,17 @@ class LLMClient:
         rate_limit_max_wait: float = 6 * 3600,
         max_cost_usd: float | None = None,
     ) -> None:
-        self._api_key = api_key or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY")
-        self.base_url = base_url or os.environ.get("POWERBENCH_BASE_URL", OPENROUTER_BASE_URL)
+        self.base_url = base_url or os.environ.get("POWERBENCH_BASE_URL") or OPENROUTER_BASE_URL
+        self._is_openrouter = "openrouter.ai" in self.base_url
+        if api_key is not None:
+            self._api_key: str | None = api_key
+        elif self._is_openrouter:
+            # Never route OPENAI_API_KEY to OpenRouter's default endpoint.
+            self._api_key = os.environ.get("OPENROUTER_API_KEY")
+        else:
+            self._api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("POWERBENCH_API_KEY")
         self._request_timeout = request_timeout
-        self._client: AsyncOpenAI | None = None  # created on first OpenRouter call
+        self._client: AsyncOpenAI | None = None  # created on first API call
         self.cli_timeout = cli_timeout
         self.rate_limit_max_wait = rate_limit_max_wait
         self.max_cost_usd = max_cost_usd
@@ -135,7 +142,6 @@ class LLMClient:
         self.usage = Usage()
         self._sem = asyncio.Semaphore(concurrency)
         self._no_reasoning_control: set[str] = set()  # models that reject the OpenRouter `reasoning` parameter
-        self._is_openrouter = "openrouter.ai" in self.base_url
         # OpenRouter unified reasoning control: effort low|medium|high, "none" disables hidden thinking,
         # max_tokens hard-caps it (models that only support one of the two ignore the other).
         self.reasoning_effort = reasoning_effort
@@ -155,7 +161,14 @@ class LLMClient:
             return await self._complete_cli(spec, messages, max_tokens, tag)
         if self._client is None:
             if not self._api_key:
-                raise LLMError("no API key: set OPENROUTER_API_KEY (or OPENAI_API_KEY with POWERBENCH_BASE_URL)")
+                if self._is_openrouter:
+                    raise LLMError(
+                        f"OPENROUTER_API_KEY is required for OpenRouter endpoint ({self.base_url}); "
+                        "set OPENROUTER_API_KEY or configure POWERBENCH_BASE_URL for another provider"
+                    )
+                raise LLMError(
+                    f"OPENAI_API_KEY (or POWERBENCH_API_KEY) is required for endpoint ({self.base_url})"
+                )
             self._client = AsyncOpenAI(
                 api_key=self._api_key,
                 base_url=self.base_url,
@@ -231,7 +244,12 @@ class LLMClient:
                 if e.status_code >= 500:
                     logger.warning("{} server error (attempt {}): {}", model, attempt, e)
                 elif e.status_code == 400 and "reasoning" in str(e).lower() and "extra_body" in kwargs and "reasoning" in kwargs["extra_body"]:
-                    # e.g. "Reasoning is mandatory for this endpoint and cannot be disabled": drop the control and retry at once
+                    # If disabling reasoning is rejected ("mandatory for this endpoint"), step down to minimal/low effort first.
+                    cur_r = kwargs["extra_body"]["reasoning"]
+                    if cur_r.get("enabled") is False:
+                        logger.warning("{} rejects disabling reasoning ({}); retrying with effort='low'", model, str(e)[:120])
+                        kwargs["extra_body"]["reasoning"] = {"effort": "low"}
+                        continue
                     logger.warning("{} rejects the reasoning parameter ({}); retrying without it", model, str(e)[:120])
                     self._no_reasoning_control.add(model)
                     del kwargs["extra_body"]["reasoning"]
@@ -254,8 +272,12 @@ class LLMClient:
                 async with self._sem:
                     if spec.provider == "claude":
                         res = await complete_claude(spec, messages, self.reasoning_effort, self.cli_timeout, max_tokens)
-                    else:
+                    elif spec.provider == "codex":
                         res = await complete_codex(spec, messages, self.reasoning_effort, self.cli_timeout)
+                    elif spec.provider == "agy":
+                        res = await complete_agy(spec, messages, self.reasoning_effort, self.cli_timeout)
+                    else:
+                        raise ProviderFatal(f"unsupported CLI provider: {spec.provider}")
                 self.usage.add(spec.raw, res.prompt_tokens, res.completion_tokens, res.cost_usd)
                 self._log(
                     {
